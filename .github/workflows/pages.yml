@@ -1,7 +1,7 @@
 # icap web davet sitesi — GitHub Pages'e yayınlar.
 # Etkinlik sayfaları ve WhatsApp önizleme görselleri Supabase'den üretilir:
 #  - Etkinlik açılınca/değişince Supabase "events" sinyali gönderir (repository_dispatch, migration 022) → hemen üretilir.
-#  - Saatlik zamanlanmış üretim yedektir (sinyal kaçarsa, geçmiş etkinlikler listeden düşsün diye).
+#  - 6 saatte bir zamanlanmış üretim yedektir (sinyal kaçarsa, geçmiş etkinlikler listeden düşsün diye).
 #    GitHub, depoda 60 gün işlem olmazsa zamanlanmış işi durdurur; sinyal ve gönderimler bundan etkilenmez.
 # Yeni etkinliklerin linki üretim beklemeden de çalışır (404.html tarayıcıda yükler; yalnızca önizleme kartı gecikir).
 name: Web davet sitesi
@@ -11,7 +11,7 @@ on:
   repository_dispatch:
     types: [events]
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -49,5 +49,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      # deploy-pages ara sıra "No artifacts named github-pages" ile düşüyor (GitHub tarafında geçici);
+      # bir dakika bekleyip bir kez daha dener, ikinci deneme de düşerse iş başarısız sayılır.
       - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+      - id: deploy_retry
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
