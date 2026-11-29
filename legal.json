@@ -78,6 +78,7 @@
         "icap is an intermediary platform: events are organized by clubs and users. The organizing club or person is responsible for an event's content, for whether it takes place, and for its safety."
       ]},
       { "h": "2. Account", "p": [
+        "You must be at least 13 years old to use icap. If you are under the age of majority where you live, you may use icap only with the permission of a parent or guardian.",
         "You open your account in your own name and don't share your password with anyone. You are responsible for activity on your account.",
         "You connect to your campus by verifying your school email. Using someone else's email is prohibited.",
         "You can delete your account at any time under Profile → Privacy (KVKK) → Delete my account."
@@ -92,10 +93,10 @@
         "When capacity is full, you may be placed on the waitlist. For events that require approval, the organizing club approves attendance."
       ]},
       { "h": "5. Paid tickets, cancellation and refunds", "p": [
-        "Payments for paid tickets are collected through iyzico, a licensed payment institution; your card details never reach icap.",
+        "Payments for paid tickets are collected by licensed payment providers: iyzico for events in Türkiye (Turkish lira) and Stripe for events at US campuses (US dollars). Your card details never reach icap.",
         "If the event is cancelled by the organizer, or if your payment was taken but no spot was left, the full amount is refunded to the card you paid with.",
         "If you cancel at your own request, the organizer states the refund terms on the event page; if none are stated, cancellations made up to 48 hours before the event are refunded. You can send your refund request with your ticket code to kvkk@icap.club.",
-        "Because event services are entertainment and leisure services provided on a specific date, they are excluded from the right of withdrawal under Turkish Consumer Protection Law No. 6502 and Article 15 of the Distance Contracts Regulation; this does not limit the refund terms above."
+        "For events in Türkiye: because event services are entertainment and leisure services provided on a specific date, they are excluded from the right of withdrawal under Turkish Consumer Protection Law No. 6502 and Article 15 of the Distance Contracts Regulation; this does not limit the refund terms above. For events at US campuses, refunds follow the terms above; nothing here limits rights you have under your state’s consumer protection laws."
       ]},
       { "h": "6. Club admins", "p": [
         "Club admins use attendees' names, departments and sign-up/check-in status only to run the event; they may not share or export this information for any other purpose.",
@@ -107,7 +108,7 @@
       ]},
       { "h": "8. Changes and contact", "p": [
         "We may update these terms; we announce important changes in the app. The current version is always on this page.",
-        "Disputes are governed by the laws of the Republic of Türkiye; for consumer transactions, consumer arbitration committees and consumer courts have jurisdiction.",
+        "For users in Türkiye, disputes are governed by the laws of the Republic of Türkiye; for consumer transactions, consumer arbitration committees and consumer courts have jurisdiction. For users in the United States, nothing in these terms limits rights you have under the consumer protection laws of your state.",
         "For questions and requests: kvkk@icap.club"
       ]}
     ]

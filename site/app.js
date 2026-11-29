@@ -124,7 +124,7 @@
   var TZ = TZo();
   function mon(iso) { return new Date(iso).toLocaleDateString(LOC(), Object.assign({ month: 'short' }, TZ)).toLocaleUpperCase(LOC()).replace('.', ''); }
   function day(iso) { return new Date(iso).toLocaleDateString(LOC(), Object.assign({ day: 'numeric' }, TZ)); }
-  function price(p) { return p > 0 ? '₺' + p : T('Ücretsiz'); }
+  function price(p, tz) { return p > 0 ? (/^(America|Pacific)\//.test(tz || '') ? '$' : '₺') + p : T('Ücretsiz'); } // ABD kampüsü: dolar
   function trErr(m) {
     m = String(m || ''); var l = m.toLowerCase();
     if (l.indexOf('invalid login') >= 0) return T('E-posta veya şifre hatalı.');
@@ -319,7 +319,7 @@
     else if (S.reg) cta = '<button class="btn wa" id="share">' + ICON.wa + ' ' + esc(T('Arkadaşına gönder')) + '</button>';
     else if (S.busy) cta = '<button class="btn" disabled><span class="spin"></span></button>';
     else cta = '<button class="btn" id="join">' + esc(full ? T('Bekleme listesine gir') : ev.approval_required ? T('Katılım iste') : T('Katıl')) + '</button>';
-    $sticky.innerHTML = '<div class="in"><div class="price"><small>' + esc(T('Fiyat')) + '</small><b>' + esc(price(ev.price)) + '</b></div>' + cta + '</div>';
+    $sticky.innerHTML = '<div class="in"><div class="price"><small>' + esc(T('Fiyat')) + '</small><b>' + esc(price(ev.price, ev.tz)) + '</b></div>' + cta + '</div>';
     $sticky.classList.toggle('hide', !!(S.showForm && !S.session && !S.reg && !over));
     var j = document.getElementById('join'); if (j) j.onclick = join;
     var sh = document.getElementById('share'); if (sh) sh.onclick = share;
@@ -446,7 +446,7 @@
           var cu = cssUrl(e.cover_url);
           var bg = cu ? 'url(&quot;' + cu + '&quot;) center/cover' : grad(e.category);
           return '<a class="row" href="' + ROOT + 'e/' + e.id + '/"><div class="thumb' + (e.cover_url ? ' img' : '') + '" style="background:' + bg + (DARK[e.category] ? ';color:#15111F' : '') + '"><small>' + esc(mon(e.starts_at)) + '</small><b>' + esc(day(e.starts_at)) + '</b></div>' +
-            '<div style="flex:1;min-width:0"><h3>' + esc(e.title) + '</h3><p>' + esc(campusClub(e.clubs)) + ' · ' + esc(fmtTime(e.starts_at, e.tz)) + ' · ' + esc(price(e.price)) + '</p></div></a>';
+            '<div style="flex:1;min-width:0"><h3>' + esc(e.title) + '</h3><p>' + esc(campusClub(e.clubs)) + ' · ' + esc(fmtTime(e.starts_at, e.tz)) + ' · ' + esc(price(e.price, e.tz)) + '</p></div></a>';
         }).join('');
       });
   }

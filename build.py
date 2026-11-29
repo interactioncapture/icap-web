@@ -275,7 +275,9 @@ def lang_link(base, tr_slug, en):
 
 
 def kvkk_page(k, base, site, en=False):
-    secs = ''.join(f'<h2>{esc(s["h"])}</h2>' + ''.join(f'<p>{esc(p)}</p>' for p in s['p']) for s in k['sections_en' if en else 'sections'])
+    # İngilizce sayfa ABD kullanıcıları için ek bölümleri de içerir (COPPA, CCPA ve diğer eyalet hakları): #us bağlantısıyla açılabilir
+    sections = (k['sections_en'] + k.get('sections_us', [])) if en else k['sections']
+    secs = ''.join((f'<h2 id="us">' if en and s is k.get('sections_us', [None])[0] else '<h2>') + f'{esc(s["h"])}</h2>' + ''.join(f'<p>{esc(p)}</p>' for p in s['p']) for s in sections)
     L = k['legal']
     top = TOP(base, lang_link(base, 'kvkk', en), home=f'{base}?lang=en' if en else '')
     if en:
@@ -311,15 +313,17 @@ def legal_page(doc, slug, base, site, en=False):
 
 
 def payment_page(base, site):
-    """iyzico'dan dönüşte gösterilir: ?durum=ok|iade|hata&e=<etkinlik>. Kart bilgisi ya da kişisel veri içermez."""
+    """iyzico/Stripe'tan dönüşte gösterilir: ?durum=ok|iade|hata|iptal&e=<etkinlik>. Kart bilgisi ya da kişisel veri içermez."""
     js = ('<script>(function(){var q=new URLSearchParams(location.search),d=q.get("durum")||"hata",e=(q.get("e")||"").replace(/[^0-9a-f-]/gi,"");'
           'var en=(window.ICAP_I18N||{}).lang==="en";'
           'var M=en?{ok:["Payment received","Your ticket is ready. It will appear in the Tickets tab when you return to the app.","ok"],'
           'iade:["Payment received, but no spots left","The event filled up in the meantime; your payment will be refunded to your card. You\'re on the waitlist.","bad"],'
-          'hata:["Payment couldn\'t be completed","Your card wasn\'t charged. You can return to the app and try again.","bad"]}:'
+          'hata:["Payment couldn\'t be completed","Your card wasn\'t charged. You can return to the app and try again.","bad"],'
+          'iptal:["Payment cancelled","No charge was made. Your spot isn\'t reserved until you pay.","bad"]}:'
           '{ok:["Ödemen alındı","Biletin hazır. Uygulamaya dönünce Biletler sekmesinde görünecek.","ok"],'
           'iade:["Ödemen alındı ama yer kalmadı","Bu sırada etkinlik doldu; ücretin kartına iade edilecek. Bekleme listesindesin.","bad"],'
-          'hata:["Ödeme tamamlanamadı","Kartından para çekilmedi. Uygulamaya dönüp tekrar deneyebilirsin.","bad"]};'
+          'hata:["Ödeme tamamlanamadı","Kartından para çekilmedi. Uygulamaya dönüp tekrar deneyebilirsin.","bad"],'
+          'iptal:["Ödemeden vazgeçtin","Kartından para çekilmedi. Ödeme yapana kadar yerin ayrılmaz.","bad"]};'
           'var m=M[d]||M.hata;document.getElementById("t").textContent=m[0];document.getElementById("p").textContent=m[1];'
           'document.getElementById("box").className="box "+m[2];'
           'var a=document.getElementById("app");a.href=e?"icap://event/"+e:"icap://";'

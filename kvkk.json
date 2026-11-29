@@ -86,7 +86,7 @@
         "Usage and transactions: your club memberships, admin role, dues status, event sign-ups, ticket code and the time your ticket is scanned at event check-in; when you share an event from the app, the share channel (WhatsApp, story, poster, link). Organizers only see the total number of shares, never who shared. Opens of the web invite page are kept only as per-event daily counters by source, without linking them to any person.",
         "App content: announcements you write as an admin, sponsors you add and events you create.",
         "Session notes: the notes you take for sessions on an event agenda and the summaries generated from them. Only you can see your notes.",
-        "Payment (paid tickets only): amount, payment status and the payment provider's transaction number. Your card details never reach icap; they are entered directly on the payment provider's (iyzico) page.",
+        "Payment (paid tickets only): amount, currency, payment status and the payment provider's transaction number. Your card details never reach icap; they are entered directly on the payment provider's page (iyzico for events in Türkiye, Stripe for events at US campuses).",
         "Technical logs: when the app hits an error, the error message, screen name, device type and app version. Details such as email addresses, phone numbers and ticket codes are removed from the message before it is sent.",
         "Camera images are not recorded; only the ticket code is read while scanning a QR code."
       ]
@@ -112,7 +112,7 @@
         "Admins of the club organizing an event you sign up for see your name, department and sign-up/check-in status in the attendee list. Your sponsorship application is sent only to the admins of the club you applied to.",
         "Infrastructure: data is hosted on servers provided by Supabase Inc. located in the European Union (Ireland). This transfer is based on your explicit consent under KVKK art. 9.",
         "AI note editing (optional, off by default): if you turn it on, your note text and session titles are sent to Anthropic PBC (USA) infrastructure for editing and summaries. Before sending, details such as your name, email address, phone number, IBAN and ID number are automatically removed from the text; your account details are not sent. If you choose to contribute to the organizer summary, your note is used together with the notes of at least 5 attendees to produce an anonymous summary; the organizer can never see your note. You can turn this feature off at any time in Profile › Settings.",
-        "Payment: when you buy a paid ticket, your first and last name, email and the amount are sent to the licensed payment institution iyzico (İyzi Ödeme ve Elektronik Para Hizmetleri A.Ş., Türkiye) to process the payment. Only iyzico processes your card details.",
+        "Payment: when you buy a paid ticket, your first and last name, email and the amount are sent to the payment provider to process the payment: for events in Türkiye, the licensed payment institution iyzico (İyzi Ödeme ve Elektronik Para Hizmetleri A.Ş., Türkiye); for events at US campuses, Stripe, Inc. (USA). Only the payment provider processes your card details.",
         "We don't sell your data or share it with third parties for advertising."
       ]
     },
@@ -133,5 +133,27 @@
     }
   ],
   "consent_en": "Privacy Notice: I have read it and give my explicit consent to the processing of my data for event sign-up and check-in, and to its storage on servers in the EU.",
-  "updated_en": "November 29, 2026"
+  "updated_en": "November 29, 2026",
+  "sections_us": [
+    {
+      "h": "8. Additional information for users in the United States",
+      "p": [
+        "This section applies if you live in the United States or use icap at a US campus. It adds to the sections above; if anything conflicts, this section applies to you.",
+        "Children: icap is for college and university students and is not directed to children under 13. We don't knowingly collect personal information from anyone under 13. If we learn that a child under 13 has created an account, we delete the account and its data. If you believe a child under 13 has given us information, contact us at kvkk@icap.club.",
+        "Where your data is stored: your data is stored on Supabase servers in the European Union (Ireland). Payments for events at US campuses are processed by Stripe, Inc. in the United States.",
+        "icap is an independent service and is not operated by your school. Your school does not receive your data from us unless you take part in a club or event that your school’s Student Life office reviews, and then only the event information described in section 5."
+      ]
+    },
+    {
+      "h": "9. Your California and other US state privacy rights",
+      "p": [
+        "Categories we collect (see section 2): identifiers (name, email, account ID); education information you provide (school and department); commercial information (event sign-ups, tickets and paid-ticket records); internet or other electronic activity (app usage and error logs). We collect them from you and from your use of the app, for the purposes in section 3, and keep them as described in section 6.",
+        "We do not sell your personal information and we do not share it for cross-context behavioral advertising. We have not done so in the past 12 months. We don't use sensitive personal information for anything other than providing the service. Because we don't sell or share, there is nothing to opt out of; we also honor Global Privacy Control (GPC) signals as an opt-out request.",
+        "Your rights: depending on your state (for example California, Colorado, Connecticut, Virginia, Utah, Texas, Oregon), you may have the right to know what personal information we have about you and to get a copy, to correct it, to delete it, and to opt out of sale, sharing or targeted advertising. We offer these rights to all US users, wherever you live.",
+        "How to use them: in the app go to Profile → Privacy → Download my data or Delete my account, or email kvkk@icap.club from the email address on your account. We verify requests by confirming control of that email. You can use an authorized agent; we will ask for proof of the agent’s authority. We respond within 45 days. If we deny your request, you can appeal by replying to our answer; we respond to appeals within 45 days.",
+        "We will not discriminate against you for using any of these rights: you won't be charged more or get a different level of service.",
+        "Security: we use encryption in transit, access controls and row-level security in our database. If a security breach affects your personal information, we will notify you as required by law."
+      ]
+    }
+  ]
 }
