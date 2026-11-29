@@ -225,7 +225,7 @@ def index_page(base, site, consent):
     return (head('icap · Kampüs etkinlikleri', 'Kulüp etkinliklerine tek dokunuşla katıl, QR biletin anında gelsin.', base, site + '/', f'{site}/og/site.png')
             + f'<div class="wrap">{TOP(base)}<div class="hero"><h1>Kampüste bu hafta ne var?</h1><p>Kulüp etkinliklerine tek dokunuşla katıl. QR biletin anında gelir, kapıda okutursun.</p></div>'
             + '<div class="sec">Yaklaşan etkinlikler</div><div class="list" id="list">' + '<div class="skeleton" style="height:86px"></div>' * 3 + '</div>'
-            + f'<footer>icap · Invite · Connect · Attend · Post · Interaction Capture · <a href="{base}kvkk/">KVKK</a></footer></div>'
+            + f'<footer>icap · Invite · Connect · Attend · Post · Interaction Capture · <a href="{base}kvkk/">KVKK</a> · <a href="{base}kosullar/">Koşullar</a></footer></div>'
             + SCRIPTS(base, {'root': base}, consent))
 
 
@@ -241,7 +241,37 @@ def kvkk_page(k, base, site):
     return (head(f'KVKK Aydınlatma Metni · icap', k['title'], base, site + '/kvkk/')
             + f'<div class="wrap legal">{TOP(base)}<h1>KVKK ve gizlilik</h1><p class="muted">{esc(k["title"])} · Sürüm {esc(L["version"])} · {esc(L["updated"])}</p>'
             + '<div class="box">Kısaca: verilerini yalnızca etkinliklere kaydolman ve kapıda giriş yapabilmen için kullanıyoruz. Satmıyoruz, reklam için paylaşmıyoruz.</div>'
-            + secs + f'<footer><a href="{base}">icap</a></footer></div></body></html>')
+            + secs + LEGAL_FOOT(base) + '</div></body></html>')
+
+
+LEGAL_FOOT = lambda base: (f'<footer><a href="{base}">icap</a> · <a href="{base}kvkk/">KVKK ve gizlilik</a> · '
+                           f'<a href="{base}kosullar/">Kullanım koşulları</a> · <a href="{base}hesap-sil/">Hesabını sil</a></footer>')
+
+
+def legal_page(doc, slug, base, site):
+    """Kullanım koşulları ve hesap silme sayfası (web/legal.json). Mağazalar bu adresleri ister."""
+    secs = ''.join(f'<h2>{esc(s["h"])}</h2>' + ''.join(f'<p>{esc(p)}</p>' for p in s['p']) for s in doc['sections'])
+    return (head(f'{doc["title"]} · icap', doc['intro'], base, f'{site}/{slug}/')
+            + f'<div class="wrap legal">{TOP(base)}<h1>{esc(doc["title"])}</h1><p class="muted">Sürüm {esc(doc["version"])} · {esc(doc["updated"])}</p>'
+            + f'<div class="box">{esc(doc["intro"])}</div>' + secs + LEGAL_FOOT(base) + '</div></body></html>')
+
+
+def payment_page(base, site):
+    """iyzico'dan dönüşte gösterilir: ?durum=ok|iade|hata&e=<etkinlik>. Kart bilgisi ya da kişisel veri içermez."""
+    js = ('<script>(function(){var q=new URLSearchParams(location.search),d=q.get("durum")||"hata",e=(q.get("e")||"").replace(/[^0-9a-f-]/gi,"");'
+          'var M={ok:["Ödemen alındı","Biletin hazır. Uygulamaya dönünce Biletler sekmesinde görünecek.","ok"],'
+          'iade:["Ödemen alındı ama yer kalmadı","Bu sırada etkinlik doldu; ücretin kartına iade edilecek. Bekleme listesindesin.","bad"],'
+          'hata:["Ödeme tamamlanamadı","Kartından para çekilmedi. Uygulamaya dönüp tekrar deneyebilirsin.","bad"]};'
+          'var m=M[d]||M.hata;document.getElementById("t").textContent=m[0];document.getElementById("p").textContent=m[1];'
+          'document.getElementById("box").className="box "+m[2];'
+          'var a=document.getElementById("app");a.href=e?"icap://event/"+e:"icap://";'
+          'var w=document.getElementById("web");if(e){w.href=w.getAttribute("href")+"e/"+e+"/";}else{w.style.display="none";}'
+          '})();</script>')
+    return (head('Ödeme · icap', 'icap ödeme sonucu', base, f'{site}/odeme/')
+            + f'<div class="wrap legal">{TOP(base)}<div id="box" class="box"><h1 id="t">Ödeme</h1><p id="p"></p></div>'
+            + '<p><a id="app" class="btn" href="icap://">Uygulamaya dön</a></p>'
+            + f'<p class="muted"><a id="web" href="{base}">Etkinliği web\'de aç</a></p>'
+            + LEGAL_FOOT(base) + '</div>' + js + '</body></html>')
 
 
 def site_image(path):
@@ -283,6 +313,12 @@ def main():
     open(os.path.join(out, '404.html'), 'w', encoding='utf-8').write(notfound_page(base, k['consent']))
     os.makedirs(os.path.join(out, 'kvkk'), exist_ok=True)
     open(os.path.join(out, 'kvkk', 'index.html'), 'w', encoding='utf-8').write(kvkk_page(k, base, site))
+    legal = json.load(open(os.path.join(HERE, 'legal.json'), encoding='utf-8'))
+    for slug in ('kosullar', 'hesap-sil'):
+        os.makedirs(os.path.join(out, slug), exist_ok=True)
+        open(os.path.join(out, slug, 'index.html'), 'w', encoding='utf-8').write(legal_page(legal[slug], slug, base, site))
+    os.makedirs(os.path.join(out, 'odeme'), exist_ok=True)
+    open(os.path.join(out, 'odeme', 'index.html'), 'w', encoding='utf-8').write(payment_page(base, site))
     # Üniversite listesi: site sayfaları (unis.js) ve yönetim/SKS panelleri (admin/unis.js) ortak okur
     unis_js = 'window.ICAP_UNIS=' + json.dumps(UNIS, ensure_ascii=False, separators=(',', ':')) + ';'
     for f in ('unis.js', os.path.join('admin', 'unis.js')):

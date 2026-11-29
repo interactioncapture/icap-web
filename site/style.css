@@ -95,6 +95,11 @@ h1.title{font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.15;m
 .legal h2{font-size:17px;font-weight:800;margin:20px 0 6px}
 .legal p{color:var(--muted);margin-bottom:6px}
 .legal .box{background:var(--tint-v);border-radius:18px;padding:14px;margin:14px 0;font-weight:600}
+.legal .box.ok{background:var(--tint-l)}
+.legal .box.bad{background:var(--tint-p)}
+.legal .box h1{margin-top:0}
+.legal a.btn{color:#fff;text-decoration:none}
+footer a{margin:0 2px}
 .skeleton{background:linear-gradient(90deg,#eee9f7,#f6f3fb,#eee9f7);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:16px}
 @keyframes sk{to{background-position:-200% 0}}
 .center{text-align:center}

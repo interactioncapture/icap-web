@@ -1,0 +1,70 @@
+{
+  "_not": "Web'deki /kosullar/ ve /hesap-sil/ sayfalarının metni. Yayından önce bir hukukçuya kontrol ettirilmeli; şirketleşince taraf bilgisi güncellenmeli.",
+  "kosullar": {
+    "title": "Kullanım Koşulları",
+    "updated": "29 Kasım 2026",
+    "version": "1.0",
+    "intro": "icap'i kullanarak bu koşulları kabul etmiş olursun. Kısaca: kampüs etkinliklerini dürüstçe paylaş, başkalarına saygılı ol, biletini başkasına satma.",
+    "sections": [
+      { "h": "1. Taraflar ve hizmet", "p": [
+        "icap (kurucu: Ali Kahraman), üniversite öğrencilerinin kulüp ve kampüs etkinliklerini keşfetmesi, etkinliklere kaydolması, QR biletle giriş yapması ve kulüplerin etkinlik düzenlemesi için bir platform sunar.",
+        "icap bir aracı platformdur: etkinlikleri kulüpler ve kullanıcılar düzenler. Etkinliğin içeriğinden, yapılıp yapılmamasından ve güvenliğinden düzenleyen kulüp ya da kişi sorumludur."
+      ]},
+      { "h": "2. Hesap", "p": [
+        "Hesabını kendi adınla açarsın; şifreni kimseyle paylaşmazsın. Hesabında yapılan işlemlerden sen sorumlusun.",
+        "Okul e-postanı doğrulayarak kampüsüne bağlanırsın. Başkasının e-postasını kullanmak yasaktır.",
+        "Hesabını istediğin an Profil → KVKK ve gizlilik → Hesabımı sil adımıyla silebilirsin."
+      ]},
+      { "h": "3. Kurallar", "p": [
+        "Yanıltıcı, yasa dışı, nefret söylemi içeren, taciz edici ya da başkasının haklarını ihlal eden etkinlik, duyuru veya görsel paylaşamazsın.",
+        "Kulüp ve etkinlik adlarında icap, yönetim, destek gibi resmî izlenimi veren ifadeler kullanamazsın.",
+        "Uygunsuz içeriği uygulamadaki Şikâyet et düğmesiyle bildirebilirsin. icap, kurallara aykırı içeriği gizleyebilir, hesabı askıya alabilir veya kapatabilir."
+      ]},
+      { "h": "4. Biletler ve giriş", "p": [
+        "QR bilet kişiye özeldir; başkasına devredilemez, satılamaz. Kapıda bilet ve gerekirse kimlik kontrolü yapılabilir.",
+        "Kontenjan dolduğunda bekleme listesine alınabilirsin. Onaylı etkinliklerde katılımı düzenleyen kulüp onaylar."
+      ]},
+      { "h": "5. Ücretli biletler, iptal ve iade", "p": [
+        "Ücretli biletlerin ödemesi lisanslı ödeme kuruluşu iyzico üzerinden alınır; kart bilgilerin icap'e gelmez.",
+        "Etkinlik düzenleyen tarafından iptal edilirse ya da ödeme alındığı hâlde yer kalmamışsa ücretin tamamı, ödemede kullandığın karta iade edilir.",
+        "Katılımcının kendi isteğiyle iptalinde iade koşullarını etkinlik sayfasında düzenleyen belirtir; belirtilmemişse etkinlikten 48 saat öncesine kadar yapılan iptallerde iade edilir. İade talebini kvkk@icap.club adresine bilet kodunla gönderebilirsin.",
+        "Etkinlik hizmetleri, 6502 sayılı Kanun ve Mesafeli Sözleşmeler Yönetmeliği md. 15 uyarınca belirli bir tarihte yapılan eğlence ve dinlence hizmetleri kapsamında olduğundan cayma hakkı kapsamı dışındadır; bu durum yukarıdaki iade koşullarını kısıtlamaz."
+      ]},
+      { "h": "6. Kulüp yöneticileri", "p": [
+        "Kulüp yöneticileri, katılımcıların adını, bölümünü ve kayıt/giriş durumunu yalnızca etkinliği yürütmek için kullanır; başka amaçla paylaşamaz, dışa aktaramaz.",
+        "Aidat ve sponsorluk gibi kulüp içi ödemeler kulüp ile üye arasındadır; icap bu ödemelere taraf değildir."
+      ]},
+      { "h": "7. Sorumluluk", "p": [
+        "icap hizmeti olduğu gibi sunar; kesintisiz ve hatasız çalışacağını garanti etmez. Bakım ve güncellemeler sırasında hizmet kısa süre kesilebilir.",
+        "Yasaların izin verdiği ölçüde icap, etkinliklerde yaşanan olaylardan ve kullanıcıların birbirine verdiği zararlardan sorumlu değildir."
+      ]},
+      { "h": "8. Değişiklikler ve iletişim", "p": [
+        "Bu koşulları güncelleyebiliriz; önemli değişiklikleri uygulamada duyururuz. Güncel sürüm her zaman bu sayfadadır.",
+        "Uyuşmazlıklarda Türkiye Cumhuriyeti hukuku uygulanır; tüketici işlemlerinde tüketici hakem heyetleri ve tüketici mahkemeleri yetkilidir.",
+        "Soru ve talepler için: kvkk@icap.club"
+      ]}
+    ]
+  },
+  "hesap-sil": {
+    "title": "Hesabını sil",
+    "updated": "29 Kasım 2026",
+    "version": "1.0",
+    "intro": "icap hesabını ve verilerini istediğin an silebilirsin.",
+    "sections": [
+      { "h": "Uygulamadan (en hızlı yol)", "p": [
+        "1. icap uygulamasında Profil sekmesini aç.",
+        "2. KVKK ve gizlilik'e dokun.",
+        "3. Hesabımı sil'e dokun, onay kutusuna SİL yaz ve Kalıcı olarak sil'e dokun.",
+        "Silmeden önce aynı ekrandaki Verilerimi indir ile verilerinin bir kopyasını alabilirsin."
+      ]},
+      { "h": "Uygulamaya giremiyorsan", "p": [
+        "Hesabına kayıtlı e-posta adresinden kvkk@icap.club adresine \"Hesabımı silin\" konulu bir e-posta gönder. Kimliğini doğruladıktan sonra en geç 30 gün içinde hesabını sileriz ve sana haber veririz."
+      ]},
+      { "h": "Neler silinir?", "p": [
+        "Hemen ve kalıcı olarak: profilin, profil fotoğrafın, kulüp üyeliklerin, etkinlik kayıtların ve biletlerin, oturum notların ve özetlerin, bildirimlerin, açtığın buluşmalar.",
+        "Kurduğun kulüpler diğer üyeler için kalır; kurucu bilgisi boşaltılır.",
+        "Saklanan: ücretli bilet ödeme kayıtları (tutar, tarih, etkinlik adı, işlem numarası) vergi mevzuatı gereği yasal süre boyunca saklanır; hesabınla bağı koparılır. Teknik hata kayıtları 30 gün içinde kendiliğinden silinir."
+      ]}
+    ]
+  }
+}

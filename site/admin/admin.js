@@ -55,7 +55,7 @@
       if (!sess) return loginView();
       $who.innerHTML = '<span>' + esc(sess.user.email) + '</span><button id="out">Çıkış</button>';
       document.getElementById('out').onclick = function () { sb.auth.signOut().then(function () { loginView(); }); };
-      return Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_clubs'), sb.rpc('list_campus_admins')]).then(function (res) {
+      return Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_clubs'), sb.rpc('list_campus_admins'), sb.rpc('admin_client_errors', { p_days: 7 }), sb.rpc('admin_payments')]).then(function (res) {
         var bad = res.slice(0, 2).find(function (x) { return x.error; });
         if (bad) {
           var m = bad.error.message || '';
@@ -64,6 +64,8 @@
           throw bad.error;
         }
         S.ov = res[0].data; S.clubs = res[1].data || []; S.sks = (res[2] && !res[2].error && res[2].data) || [];
+        // 026 kurulu değilse bu iki kart gizlenir (null)
+        S.errs = res[3].error ? null : res[3].data || []; S.pays = res[4].error ? null : res[4].data || [];
         render();
       });
     }).catch(function (e) { $app.innerHTML = '<div class="center"><div class="login"><h1>Yüklenemedi</h1><p class="err">' + esc(e.message) + '</p><button class="btn" onclick="location.reload()">Tekrar dene</button></div></div>'; });
@@ -148,12 +150,38 @@
       '<div class="grid"><div class="card"><h2>Öne çıkan etkinlikler <small>son 30 gün ve yaklaşan</small></h2>' +
         (top ? '<table><tr><th>Etkinlik</th><th style="text-align:right">Kayıt</th><th style="text-align:right">Giriş</th></tr>' + top + '</table>' : '<div class="empty">Etkinlik yok</div>') + '</div>' +
       '<div class="card"><h2>Son kayıtlar</h2>' + (regs ? '<table>' + regs + '</table>' : '<div class="empty">Henüz kayıt yok</div>') + '</div></div>' +
-      '<div class="card" style="margin-bottom:16px"><h2>Yeni kullanıcılar</h2>' + (users ? '<table>' + users + '</table>' : '<div class="empty">Henüz kullanıcı yok</div>') + '</div>' + sksCard();
+      '<div class="card" style="margin-bottom:16px"><h2>Yeni kullanıcılar</h2>' + (users ? '<table>' + users + '</table>' : '<div class="empty">Henüz kullanıcı yok</div>') + '</div>' + sksCard() + errorsCard() + paymentsCard();
 
     document.getElementById('ref').onclick = function () { this.textContent = 'Yenileniyor…'; load(); };
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) { b.onclick = function () { S.tab = b.getAttribute('data-t'); render(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('.a'), function (b) { b.onclick = function () { act(b); }; });
     bindSks(); // SKS düğmeleri kendi işleyicilerini alır (yukarıdaki genel .a işleyicisinin üzerine yazar)
+  }
+  // ---------- Uygulama hataları (son 7 gün, aynı mesaj gruplanmış) ----------
+  function errorsCard() {
+    if (S.errs === null || S.errs === undefined) return '';
+    var rows = S.errs.slice(0, 50).map(function (r) {
+      return '<tr><td><b>' + esc(r.message) + '</b><div class="s">' + esc([r.screen, r.platform, r.app_version].filter(Boolean).join(' · ')) + '</div>' +
+        (r.stack ? '<details><summary class="s">Ayrıntı</summary><pre style="white-space:pre-wrap;font-size:11px;max-height:200px;overflow:auto">' + esc(r.stack) + '</pre></details>' : '') +
+        '</td><td class="num">' + n(r.n) + '<div class="s">' + n(r.users) + ' kişi</div></td><td class="num s">' + ago(r.last_at) + '</td></tr>';
+    }).join('');
+    return '<div class="card" style="margin-top:16px"><h2>Uygulama hataları <small>son 7 gün · 30 gün saklanır</small></h2>' +
+      (rows ? '<table><tr><th>Hata</th><th style="text-align:right">Sayı</th><th style="text-align:right">Son</th></tr>' + rows + '</table>' : '<div class="empty">Son 7 günde hata yok</div>') + '</div>';
+  }
+  // ---------- Ödemeler (iade bekleyenler üstte) ----------
+  function paymentsCard() {
+    if (S.pays === null || S.pays === undefined) return '';
+    var ST = { paid: ['Ödendi', 'app'], pending: ['Bekliyor', 'web'], failed: ['Başarısız', 'poster'], refunded: ['İade edildi', 'invite'] };
+    var list = S.pays.slice().sort(function (a, b) { return (b.note.indexOf('iade') >= 0) - (a.note.indexOf('iade') >= 0); });
+    var refund = list.filter(function (p) { return p.status === 'paid' && p.note.indexOf('iade') >= 0; }).length;
+    var rows = list.slice(0, 60).map(function (p) {
+      var st = ST[p.status] || [p.status, ''];
+      return '<tr><td><b>' + esc(p.event_title) + '</b><div class="s">' + esc(p.user_name || 'Silinmiş hesap') + (p.provider_payment_id ? ' · iyzico #' + esc(p.provider_payment_id) : '') + '</div>' +
+        (p.note ? '<div class="s" style="color:#C2185B">' + esc(p.note) + '</div>' : '') + '</td>' +
+        '<td><span class="pill ' + st[1] + '">' + st[0] + '</span></td><td class="num">' + n(p.amount) + ' ₺<div class="s">' + ago(p.created_at) + '</div></td></tr>';
+    }).join('');
+    return '<div class="card" style="margin-top:16px"><h2>Ödemeler <small>' + (refund ? refund + ' iade bekliyor · iade iyzico panelinden yapılır' : 'iyzico') + '</small></h2>' +
+      (rows ? '<table>' + rows + '</table>' : '<div class="empty">Henüz ödeme yok</div>') + '</div>';
   }
   // ---------- SKS yöneticileri ----------
   function sksCard() {

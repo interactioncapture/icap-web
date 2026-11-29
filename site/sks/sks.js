@@ -86,6 +86,7 @@
     if (S.tab === 'permits') body = permits.length ? permits.map(function (e) { return permitRow(e, true); }).join('') : '<div class="empty">Bekleyen izin başvurusu yok. Kulüpler etkinliklerini SKS onayına gönderdiğinde burada görünür.</div>';
     else if (S.tab === 'clubs') body = (pending.length ? '<h2 style="margin:4px 0 6px">Onay bekleyenler</h2>' + pending.map(clubRow).join('') : '') +
       '<h2 style="margin:14px 0 6px">Yayındaki kulüpler</h2>' + (active.length ? active.map(clubRow).join('') : '<div class="empty">Henüz kulüp yok</div>');
+    else if (S.tab === 'report') body = reportView();
     else body = upcoming.length ? upcoming.map(function (e) { return permitRow(e, false); }).join('') : '<div class="empty">Yaklaşan etkinlik yok</div>';
 
     $app.innerHTML = '<div class="head"><div><h1>SKS paneli</h1><div class="sub">' + esc(title) + '</div></div><button class="ghost" id="ref">↻ Yenile</button></div>' +
@@ -93,11 +94,67 @@
         kpi('Onay bekleyen kulüp', n(st.clubs_pending), '', false) + kpi('Yayındaki kulüp', n(st.clubs_active), n(st.clubs_official) + ' resmî', false) +
         kpi('Son 30 gün kayıt', n(st.registrations_30d), '', false) + kpi('Son 30 gün giriş', n(st.checkins_30d), '', false) +
         kpi('Yaklaşan etkinlik', n(upcoming.length), '', false) + '</div>' +
-      '<div class="card"><div class="tabs">' + tab('permits', 'Etkinlik izinleri', permits.length) + tab('clubs', 'Kulüpler', pending.length) + tab('events', 'Yaklaşan etkinlikler', 0) + '</div>' + body + '</div>';
+      '<div class="card"><div class="tabs">' + tab('permits', 'Etkinlik izinleri', permits.length) + tab('clubs', 'Kulüpler', pending.length) + tab('events', 'Yaklaşan etkinlikler', 0) + tab('report', 'Dönem raporu', 0) + '</div>' + body + '</div>';
 
     document.getElementById('ref').onclick = function () { this.textContent = 'Yenileniyor…'; load(); };
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) { b.onclick = function () { S.tab = b.getAttribute('data-t'); S.rejecting = null; render(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('.a'), function (b) { b.onclick = function () { act(b); }; });
+    if (S.tab === 'report') bindReport();
+  }
+
+  // ---------- Dönem raporu: tarih aralığındaki kulüp etkinlikleri, kulüp özeti ve Excel'de açılan CSV ----------
+  function iso(d) { return d.toISOString().slice(0, 10); }
+  function reportView() {
+    if (!S.rFrom) { var t = new Date(); S.rTo = iso(t); t.setMonth(t.getMonth() - 3); S.rFrom = iso(t); }
+    var rows = S.rRows, sum = '';
+    if (rows && rows.length) {
+      var by = {};
+      rows.forEach(function (r) {
+        var k = r.club; by[k] = by[k] || { club: k, official: r.official, events: 0, reg: 0, ins: 0 };
+        by[k].events++; by[k].reg += r.registered; by[k].ins += r.checked_in;
+      });
+      var list = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.ins - a.ins || b.events - a.events; });
+      var tot = list.reduce(function (a, c) { a.e += c.events; a.r += c.reg; a.i += c.ins; return a; }, { e: 0, r: 0, i: 0 });
+      sum = '<div class="kpis" style="margin:12px 0">' + kpi('Etkinlik', n(tot.e), '', false) + kpi('Kayıt', n(tot.r), '', false) +
+        kpi('Kapıda giriş', n(tot.i), tot.r ? '%' + Math.round(100 * tot.i / tot.r) + ' katılım' : '', false) + kpi('Etkin kulüp', n(list.length), '', false) + '</div>' +
+        '<table class="rt"><thead><tr><th>Kulüp</th><th>Etkinlik</th><th>Kayıt</th><th>Giriş</th><th>Katılım</th></tr></thead><tbody>' +
+        list.map(function (c) {
+          return '<tr><td>' + esc(c.club) + (c.official ? ' <small>resmî</small>' : '') + '</td><td>' + n(c.events) + '</td><td>' + n(c.reg) + '</td><td>' + n(c.ins) + '</td><td>' +
+            (c.reg ? '%' + Math.round(100 * c.ins / c.reg) : '–') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    } else if (rows) sum = '<div class="empty">Bu aralıkta kulüp etkinliği yok</div>';
+    return '<div class="rbar"><label>Başlangıç <input type="date" id="rf" value="' + esc(S.rFrom) + '"></label>' +
+      '<label>Bitiş <input type="date" id="rt" value="' + esc(S.rTo) + '"></label>' +
+      '<button class="ghost" id="rgo">Göster</button><button class="btn" style="padding:0 16px;height:40px" id="rcsv"' + (rows && rows.length ? '' : ' disabled') + '>CSV indir</button></div>' +
+      (S.rErr ? '<p class="err">' + esc(S.rErr) + '</p>' : '') + sum +
+      '<p class="sub" style="margin-top:10px">CSV her etkinliği ayrı satırda verir (kulüp, tarih, yer, izin durumu, kayıt ve giriş sayısı). Kişi adı içermez.</p>';
+  }
+  function bindReport() {
+    document.getElementById('rgo').onclick = function () {
+      S.rFrom = document.getElementById('rf').value; S.rTo = document.getElementById('rt').value; S.rErr = null; this.textContent = 'Yükleniyor…';
+      var args = { p_from: S.rFrom, p_to: S.rTo }; if (S.uni) args.p_university = S.uni;
+      sb.rpc('sks_report', args).then(function (r) {
+        if (r.error) { S.rErr = /does not exist|could not find/i.test(r.error.message) ? 'Rapor için sunucu güncellemesi bekleniyor.' : r.error.message; S.rRows = null; }
+        else S.rRows = r.data || [];
+        render();
+      });
+    };
+    document.getElementById('rcsv').onclick = function () {
+      var cols = [['university', 'Üniversite'], ['club', 'Kulüp'], ['official', 'Resmî'], ['event_title', 'Etkinlik'], ['starts_at', 'Tarih'], ['place', 'Yer'],
+        ['category', 'Kategori'], ['off_campus', 'Kampüs dışı'], ['permit_status', 'SKS izni'], ['capacity', 'Kontenjan'], ['registered', 'Kayıt'], ['checked_in', 'Giriş']];
+      var cell = function (v) {
+        if (v === true) v = 'evet'; else if (v === false) v = 'hayır'; else if (v == null) v = '';
+        v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; // Excel formül enjeksiyonu
+        return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+      };
+      var lines = [cols.map(function (c) { return c[1]; }).join(';')].concat(S.rRows.map(function (r) {
+        return cols.map(function (c) { return cell(c[0] === 'starts_at' ? new Date(r.starts_at).toLocaleString('tr-TR') : c[0] === 'university' ? ((UNIS[r.university] || {}).name || r.university) : r[c[0]]); }).join(';');
+      }));
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'icap-sks-rapor-' + S.rFrom + '-' + S.rTo + '.csv'; a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    };
   }
 
   function act(b) {

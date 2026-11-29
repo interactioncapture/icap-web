@@ -101,3 +101,13 @@ td .s{color:var(--muted);font-size:12px}
 .chip.ps-requested{background:var(--to);color:#C2410C}.chip.ps-approved{background:var(--tl);color:var(--ld)}.chip.ps-rejected{background:#FFE4EC;color:var(--pt)}
 .uniSel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 @media (max-width:640px){.permit{grid-template-columns:1fr}}
+/* SKS dönem raporu */
+.rbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:6px 0}
+.rbar label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700}
+.rbar input{height:40px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;font:inherit}
+.rbar button[disabled]{opacity:.5;cursor:default}
+.rt{width:100%;border-collapse:collapse;font-size:14px}
+.rt th,.rt td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.rt th{font-size:12px;opacity:.7}
+.rt td:not(:first-child),.rt th:not(:first-child){text-align:right;white-space:nowrap}
+.rt small{font-size:11px;font-weight:700;color:var(--ld)}

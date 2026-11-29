@@ -2,8 +2,8 @@
   "legal": {
     "controller": "icap (kurucu: Ali Kahraman)",
     "contact": "kvkk@icap.club",
-    "updated": "15 Kasım 2026",
-    "version": "1.1"
+    "updated": "29 Kasım 2026",
+    "version": "1.2"
   },
   "title": "Kişisel Verilerin Korunması Aydınlatma Metni",
   "sections": [
@@ -22,6 +22,8 @@
         "Kullanım ve işlem: kulüp üyeliklerin, yönetici rolün, aidat durumun, etkinlik kayıtların, bilet kodun ve etkinlik girişinde (check-in) okutulma zamanı.",
         "Uygulama içeriği: yönetici olarak yazdığın duyurular, eklediğin sponsorlar ve oluşturduğun etkinlikler.",
         "Oturum notları: etkinlik programındaki oturumlara aldığın notlar ve bunlardan üretilen özetin. Notlarını yalnızca sen görürsün.",
+        "Ödeme (yalnızca ücretli biletlerde): tutar, ödeme durumu ve ödeme kuruluşunun işlem numarası. Kart bilgilerin icap'e hiç gelmez; doğrudan ödeme kuruluşunun (iyzico) sayfasında girilir.",
+        "Teknik kayıtlar: uygulama hata verdiğinde hata mesajı, ekran adı, cihaz türü ve uygulama sürümü. E-posta adresi, telefon numarası ve bilet kodu gibi bilgiler göndermeden önce mesajdan silinir.",
         "Kamera görüntüsü kaydedilmez; QR okutma sırasında yalnızca bilet kodu okunur."
       ]
     },
@@ -46,20 +48,23 @@
         "Kaydolduğun etkinliği düzenleyen kulübün yöneticileri; adını, bölümünü ve kayıt/giriş durumunu katılımcı listesinde görür. Sponsorluk başvurun yalnızca başvurduğun kulübün yöneticilerine iletilir.",
         "Altyapı hizmeti: veriler, Supabase Inc. tarafından sağlanan ve Avrupa Birliği'nde (İrlanda) bulunan sunucularda barındırılır. Bu aktarım KVKK md. 9 kapsamında açık rızana dayanır.",
         "Yapay zekâ ile not düzenleme (isteğe bağlı, varsayılan kapalı): açarsan not metnin ve oturum başlıkları, düzenleme ve özet için Anthropic PBC (ABD) altyapısına gönderilir. Göndermeden önce adın, e-posta adresin, telefon, IBAN ve kimlik numarası gibi bilgiler metinden otomatik silinir; hesap bilgilerin gönderilmez. Organizatör özetine katılmayı seçersen notun, en az 5 katılımcının notuyla birlikte isimsiz özet üretmek için kullanılır; organizatör notunu hiçbir koşulda göremez. Bu özelliği Profil › Ayarlar’dan istediğin an kapatabilirsin.",
+        "Ödeme: ücretli bilet aldığında ad, soyad, e-posta ve tutar, ödemeyi gerçekleştirmesi için lisanslı ödeme kuruluşu iyzico'ya (İyzi Ödeme ve Elektronik Para Hizmetleri A.Ş., Türkiye) iletilir. Kart bilgilerini yalnızca iyzico işler.",
         "Verilerini satmayız, reklam amacıyla üçüncü kişilerle paylaşmayız."
       ]
     },
     {
       "h": "6. Ne kadar saklıyoruz?",
       "p": [
-        "Hesabın açık olduğu sürece saklarız. Hesabını sildiğinde profilin, üyeliklerin, etkinlik kayıtların ve başvuruların kalıcı olarak silinir. Yasal saklama yükümlülüğü doğarsa ilgili veriler yalnızca o süre boyunca tutulur."
+        "Hesabın açık olduğu sürece saklarız. Hesabını sildiğinde profilin, üyeliklerin, etkinlik kayıtların ve başvuruların kalıcı olarak silinir. Yasal saklama yükümlülüğü doğarsa ilgili veriler yalnızca o süre boyunca tutulur.",
+        "Ödeme kayıtları (tutar, tarih, etkinlik adı, işlem numarası) vergi ve ticaret mevzuatı gereği hesabını silsen de saklanır; hesabınla bağı koparılır.",
+        "Teknik hata kayıtları 30 gün sonra otomatik silinir."
       ]
     },
     {
       "h": "7. Hakların (KVKK md. 11)",
       "p": [
         "Verilerinin işlenip işlenmediğini öğrenme, işlenmişse bilgi isteme, amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme, aktarıldığı kişileri bilme, eksik ya da yanlışsa düzeltilmesini, silinmesini veya yok edilmesini isteme, bu işlemlerin aktarılan kişilere bildirilmesini isteme, otomatik analiz sonucu aleyhine bir sonuca itiraz etme ve kanuna aykırı işleme nedeniyle zararın giderilmesini talep etme haklarına sahipsin.",
-        "Başvurunu kvkk@icap.club adresine gönderebilirsin; en geç 30 gün içinde yanıtlarız. Hesabını uygulamada Profil → KVKK ve gizlilik → Hesabımı sil adımıyla kendin de silebilirsin."
+        "Başvurunu kvkk@icap.club adresine gönderebilirsin; en geç 30 gün içinde yanıtlarız. Hesabını uygulamada Profil → KVKK ve gizlilik → Hesabımı sil adımıyla kendin de silebilirsin; aynı ekrandaki Verilerimi indir ile verilerinin bir kopyasını alabilirsin."
       ]
     }
   ],
