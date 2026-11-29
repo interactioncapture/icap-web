@@ -296,9 +296,15 @@ def main():
     if a.sample:
         events, going = sample()
     else:
-        since = (datetime.now(timezone.utc) - timedelta(days=2)).strftime('%Y-%m-%dT%H:%M:%SZ')
+        # Bitiş saati olan uzun etkinlikler (en fazla 14 gün) başladıktan sonra da güncel kalır
+        since = (datetime.now(timezone.utc) - timedelta(days=14)).strftime('%Y-%m-%dT%H:%M:%SZ')
         events = fetch(f'events?select=id,title,place,starts_at,price,capacity,category,about,approval_required,cover_url,kind,host_name,venue_type,tz,clubs(name,short,color,university)&starts_at=gte.{since}&order=starts_at&limit=500')
-        going = {r['event_id']: r['going'] for r in fetch('event_stats?select=event_id,going')}
+        # Katılımcı sayıları yalnızca bu etkinlikler için (tüm görünüm 1000 satır sınırına takılıyordu)
+        going = {}
+        ids = [e['id'] for e in events]
+        for i in range(0, len(ids), 100):
+            part = ','.join(ids[i:i + 100])
+            going.update({r['event_id']: r['going'] for r in fetch(f'event_stats?select=event_id,going&event_id=in.({part})')})
         # Kulübü görünmeyen (reddedilmiş) etkinliklerin sayfası üretilmez; buluşmalar açanın adıyla gösterilir
         events = [e for e in events if e.get('clubs') or e.get('kind') == 'meetup']
         for e in events:

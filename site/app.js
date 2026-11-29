@@ -221,7 +221,8 @@
   }
 
   // Sunucudaki kuralla aynı: başlangıçtan 6 saat sonra kayıt kapanır (register_event "Bu etkinlik sona erdi")
-  function ended(ev) { return Date.parse(ev.starts_at) < Date.now() - 6 * 3600e3; }
+  // Uygulama ve sunucuyla aynı kural (028): bitiş saati varsa ona kadar, yoksa başlangıçtan 6 saat sonrasına kadar güncel
+  function ended(ev) { return ev.ends_at ? Date.parse(ev.ends_at) < Date.now() : Date.parse(ev.starts_at) < Date.now() - 6 * 3600e3; }
 
   function join() {
     if (ended(S.ev)) return;
@@ -291,7 +292,7 @@
   function loadEvent(id) {
     if (!sb) { $app.innerHTML = '<div class="err">Sayfa yüklenemedi. Bağlantını kontrol edip yenile.</div>'; return; }
     Promise.all([
-      sb.from('events').select('id,title,place,starts_at,price,capacity,category,about,approval_required,cover_url,off_campus,has_food,online,permit_status,lat,lng,clubs(name,short,color,university,official,kind),kind,host_name,venue_type,tz').eq('id', id).maybeSingle(),
+      sb.from('events').select('id,title,place,starts_at,price,capacity,category,about,approval_required,cover_url,off_campus,has_food,online,permit_status,lat,lng,clubs(name,short,color,university,official,kind),kind,host_name,venue_type,tz,ends_at').eq('id', id).maybeSingle(),
       sb.from('event_stats').select('going').eq('event_id', id).maybeSingle(),
       sb.auth.getSession(),
     ]).then(function (r) {
@@ -313,9 +314,10 @@
   // ------------------------------------------------------------------ Ana sayfa: yaklaşan etkinlikler
   function loadList() {
     var $list = document.getElementById('list'); if (!$list || !sb) return;
-    sb.from('events').select('id,title,place,starts_at,price,category,cover_url,tz,clubs(name,university)').gte('starts_at', new Date(Date.now() - 6 * 3600e3).toISOString()).order('starts_at').limit(40)
+    // Uzun etkinlikler (bitiş saati olan) başlangıçtan günler sonra da sürebilir: son 14 gün çekilir, bitmemişler gösterilir
+    sb.from('events').select('id,title,place,starts_at,ends_at,price,category,cover_url,tz,clubs(name,university)').gte('starts_at', new Date(Date.now() - 14 * 864e5).toISOString()).order('starts_at').limit(80)
       .then(function (r) {
-        var evs = (r.data || []).filter(function (e) { return e.clubs; }); // kulübü görünmeyen etkinlikleri gösterme
+        var evs = (r.data || []).filter(function (e) { return e.clubs && !ended(e); }).slice(0, 40); // kulübü görünmeyen ve bitmiş etkinlikleri gösterme
         if (!evs.length) { $list.innerHTML = '<div class="card center muted">Şu an yaklaşan etkinlik yok.</div>'; return; }
         $list.innerHTML = evs.map(function (e) {
           var cu = cssUrl(e.cover_url);
