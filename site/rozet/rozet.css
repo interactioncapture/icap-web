@@ -49,10 +49,10 @@ textarea.in{height:auto;min-height:54px;padding:10px 14px;resize:vertical}
 .badge{position:relative;background:#fff;color:#15111F;overflow:hidden;display:flex;flex-direction:column;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .badge .hd{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2.5mm 3mm;overflow:hidden}
 .badge .hd img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-.badge .hd .t{font-weight:800;line-height:1.08;letter-spacing:-.02em}
+.badge .hd .t{font-weight:800;line-height:1.16;letter-spacing:-.02em}
 .badge .hd .s{font-weight:700;opacity:.88;margin-top:.8mm}
 .badge .bd{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2mm 4mm;gap:1.2mm;min-height:0}
-.badge .nm{font-weight:800;line-height:1.02;letter-spacing:-.03em;width:100%;overflow:hidden;word-break:break-word}
+.badge .nm{font-weight:800;line-height:1.18;letter-spacing:-.03em;width:100%;overflow:hidden;word-break:break-word}
 .badge .dp{color:#6B6880;font-weight:700;line-height:1.15;width:100%}
 .badge .role{display:inline-block;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:.6mm 3mm}
 .badge .ft{flex:none;display:flex;align-items:center;gap:2.5mm;padding:2mm 3.5mm 2.8mm}

@@ -29,12 +29,12 @@ input{font:inherit}
 .cover{position:relative;border-radius:30px;overflow:hidden;min-height:240px;padding:22px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end}
 .cover::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-80px;top:-90px;background:rgba(255,255,255,.16)}
 .cover::after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;left:-30px;bottom:40px;border:18px solid rgba(255,255,255,.14)}
-.cover .word{position:relative;font-size:44px;font-weight:800;line-height:.95;letter-spacing:-.03em;text-transform:uppercase;word-break:break-word}
+.cover .word{position:relative;font-size:44px;font-weight:800;line-height:1.12;letter-spacing:-.03em;text-transform:uppercase;word-break:break-word}
 .cover .club{position:relative;display:flex;align-items:center;gap:8px;margin-top:14px;font-weight:700;font-size:14px}
 .cover .club i{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;color:var(--ink)}
 .cover.dark{color:var(--ink)}
 
-h1.title{font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:18px 0 10px}
+h1.title{font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:18px 0 10px}
 .info{display:grid;gap:8px;margin:6px 0 14px}
 .info div{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:12px 14px}
 .info .ic{width:38px;height:38px;border-radius:12px;background:var(--tint-v);display:grid;place-items:center;flex:none}
@@ -87,14 +87,14 @@ h1.title{font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.15;m
 
 .list{display:grid;gap:10px}
 .row{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--border);border-radius:22px;padding:10px;text-decoration:none}
-.row .thumb{width:64px;height:64px;border-radius:16px;flex:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1}
+.row .thumb{width:64px;height:64px;border-radius:16px;flex:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1.15}
 .row .thumb small{font-size:11px;opacity:.9}
 .row .thumb b{font-size:22px}
 .row h3{font-size:15px;font-weight:800;line-height:1.25}
 .row p{font-size:13px;color:var(--muted)}
 .hero{border-radius:30px;padding:26px 22px;color:#fff;background:linear-gradient(120deg,var(--violet),var(--pink) 55%,var(--orange));position:relative;overflow:hidden;margin-bottom:18px}
 .hero::after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.14)}
-.hero h1{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1;position:relative}
+.hero h1{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.22;position:relative}
 .hero p{opacity:.92;margin-top:6px;position:relative}
 .sec{font-size:18px;font-weight:800;margin:6px 0 10px}
 .legal h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:8px 0 4px}
