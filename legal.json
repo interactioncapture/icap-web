@@ -66,5 +66,72 @@
         "Saklanan: ücretli bilet ödeme kayıtları (tutar, tarih, etkinlik adı, işlem numarası) vergi mevzuatı gereği yasal süre boyunca saklanır; hesabınla bağı koparılır. Teknik hata kayıtları 30 gün içinde kendiliğinden silinir."
       ]}
     ]
+  },
+  "kosullar_en": {
+    "title": "Terms of Use",
+    "updated": "November 29, 2026",
+    "version": "1.0",
+    "intro": "By using icap, you agree to these terms. In short: share campus events honestly, respect others, and don't sell your ticket to anyone else.",
+    "sections": [
+      { "h": "1. Parties and service", "p": [
+        "icap (founder: Ali Kahraman) provides a platform for university students to discover club and campus events, sign up for events and check in with a QR ticket, and for clubs to organize events.",
+        "icap is an intermediary platform: events are organized by clubs and users. The organizing club or person is responsible for an event's content, for whether it takes place, and for its safety."
+      ]},
+      { "h": "2. Account", "p": [
+        "You open your account in your own name and don't share your password with anyone. You are responsible for activity on your account.",
+        "You connect to your campus by verifying your school email. Using someone else's email is prohibited.",
+        "You can delete your account at any time under Profile → Privacy (KVKK) → Delete my account."
+      ]},
+      { "h": "3. Rules", "p": [
+        "You may not share events, announcements or images that are misleading, unlawful, contain hate speech, are harassing, or infringe the rights of others.",
+        "You may not use words that give an official impression, such as icap, management or support, in club and event names.",
+        "You can report inappropriate content with the Report button in the app. icap may hide content that breaks the rules, and may suspend or close the account."
+      ]},
+      { "h": "4. Tickets and entry", "p": [
+        "QR tickets are personal; they cannot be transferred or sold to anyone else. Tickets, and ID if necessary, may be checked at the door.",
+        "When capacity is full, you may be placed on the waitlist. For events that require approval, the organizing club approves attendance."
+      ]},
+      { "h": "5. Paid tickets, cancellation and refunds", "p": [
+        "Payments for paid tickets are collected through iyzico, a licensed payment institution; your card details never reach icap.",
+        "If the event is cancelled by the organizer, or if your payment was taken but no spot was left, the full amount is refunded to the card you paid with.",
+        "If you cancel at your own request, the organizer states the refund terms on the event page; if none are stated, cancellations made up to 48 hours before the event are refunded. You can send your refund request with your ticket code to kvkk@icap.club.",
+        "Because event services are entertainment and leisure services provided on a specific date, they are excluded from the right of withdrawal under Turkish Consumer Protection Law No. 6502 and Article 15 of the Distance Contracts Regulation; this does not limit the refund terms above."
+      ]},
+      { "h": "6. Club admins", "p": [
+        "Club admins use attendees' names, departments and sign-up/check-in status only to run the event; they may not share or export this information for any other purpose.",
+        "In-club payments such as membership dues and sponsorships are between the club and the member; icap is not a party to these payments."
+      ]},
+      { "h": "7. Liability", "p": [
+        "icap provides the service as is; it does not guarantee that it will run without interruption or errors. The service may be briefly interrupted during maintenance and updates.",
+        "To the extent permitted by law, icap is not liable for incidents at events or for damage users cause one another."
+      ]},
+      { "h": "8. Changes and contact", "p": [
+        "We may update these terms; we announce important changes in the app. The current version is always on this page.",
+        "Disputes are governed by the laws of the Republic of Türkiye; for consumer transactions, consumer arbitration committees and consumer courts have jurisdiction.",
+        "For questions and requests: kvkk@icap.club"
+      ]}
+    ]
+  },
+  "hesap-sil_en": {
+    "title": "Delete your account",
+    "updated": "November 29, 2026",
+    "version": "1.0",
+    "intro": "You can delete your icap account and your data at any time.",
+    "sections": [
+      { "h": "From the app (fastest)", "p": [
+        "1. Open the Profile tab in the icap app.",
+        "2. Tap Privacy (KVKK).",
+        "3. Tap Delete my account, type DELETE in the confirmation box (SİL if your app is in Turkish) and tap Delete permanently.",
+        "Before deleting, you can get a copy of your data with Download my data on the same screen."
+      ]},
+      { "h": "If you can't access the app", "p": [
+        "Send an email with the subject \"Delete my account\" to kvkk@icap.club from the email address registered to your account. After verifying your identity, we delete your account within 30 days at the latest and let you know."
+      ]},
+      { "h": "What is deleted?", "p": [
+        "Immediately and permanently: your profile, profile photo, club memberships, event sign-ups and tickets, session notes and summaries, notifications, and the meetups you created.",
+        "Clubs you founded remain for the other members; the founder information is cleared.",
+        "Retained: payment records for paid tickets (amount, date, event name, transaction number) are kept for the legally required period under tax law; their link to your account is removed. Technical error logs are deleted automatically within 30 days."
+      ]}
+    ]
   }
 }

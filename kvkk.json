@@ -19,7 +19,7 @@
         "Kimlik: ad ve soyad.",
         "İletişim: e-posta adresi; sponsorluk başvurusunda yazdığın iletişim bilgisi.",
         "Eğitim: üniversite ve bölüm.",
-        "Kullanım ve işlem: kulüp üyeliklerin, yönetici rolün, aidat durumun, etkinlik kayıtların, bilet kodun ve etkinlik girişinde (check-in) okutulma zamanı.",
+        "Kullanım ve işlem: kulüp üyeliklerin, yönetici rolün, aidat durumun, etkinlik kayıtların, bilet kodun ve etkinlik girişinde (check-in) okutulma zamanı; uygulamadan bir etkinliği paylaştığında paylaşım kanalı (WhatsApp, hikâye, afiş, link). Organizatör yalnızca toplam paylaşım sayısını görür, kimin paylaştığını görmez. Web davet sayfasının açılması ise kişiyle ilişkilendirilmeden, yalnızca etkinlik başına gün ve kaynak sayacı olarak tutulur.",
         "Uygulama içeriği: yönetici olarak yazdığın duyurular, eklediğin sponsorlar ve oluşturduğun etkinlikler.",
         "Oturum notları: etkinlik programındaki oturumlara aldığın notlar ve bunlardan üretilen özetin. Notlarını yalnızca sen görürsün.",
         "Ödeme (yalnızca ücretli biletlerde): tutar, ödeme durumu ve ödeme kuruluşunun işlem numarası. Kart bilgilerin icap'e hiç gelmez; doğrudan ödeme kuruluşunun (iyzico) sayfasında girilir.",
@@ -83,7 +83,7 @@
         "Identity: first and last name.",
         "Contact: email address; the contact details you enter in a sponsorship application.",
         "Education: university and department.",
-        "Usage and transactions: your club memberships, admin role, dues status, event sign-ups, ticket code and the time your ticket is scanned at event check-in.",
+        "Usage and transactions: your club memberships, admin role, dues status, event sign-ups, ticket code and the time your ticket is scanned at event check-in; when you share an event from the app, the share channel (WhatsApp, story, poster, link). Organizers only see the total number of shares, never who shared. Opens of the web invite page are kept only as per-event daily counters by source, without linking them to any person.",
         "App content: announcements you write as an admin, sponsors you add and events you create.",
         "Session notes: the notes you take for sessions on an event agenda and the summaries generated from them. Only you can see your notes.",
         "Payment (paid tickets only): amount, payment status and the payment provider's transaction number. Your card details never reach icap; they are entered directly on the payment provider's (iyzico) page.",
@@ -132,5 +132,6 @@
       ]
     }
   ],
-  "consent_en": "Privacy Notice: I have read it and give my explicit consent to the processing of my data for event sign-up and check-in, and to its storage on servers in the EU."
+  "consent_en": "Privacy Notice: I have read it and give my explicit consent to the processing of my data for event sign-up and check-in, and to its storage on servers in the EU.",
+  "updated_en": "November 29, 2026"
 }

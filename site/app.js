@@ -9,6 +9,79 @@
   var $app = document.getElementById('app');
   var $sticky = document.getElementById('sticky');
 
+  // ------------------------------------------------------------------ Dil (i18n.js seçer: ?lang → kayıtlı seçim → tarayıcı dili)
+  // Etkinlik başlığı, açıklaması, yer ve kulüp adları kullanıcı içeriğidir: çevrilmez.
+  var I18N = window.ICAP_I18N || { lang: 'tr' };
+  function isEn() { return I18N.lang === 'en'; }
+  function LOC() { return isEn() ? 'en-US' : 'tr-TR'; }
+  var D = {
+    '{t} afişi': '{t} poster',
+    'Bir öğrenci': 'A student',
+    'Bir arkadaşın': 'A friend',
+    'Bilet hazır': 'Ticket ready', 'Giriş yapıldı': 'Checked in', 'Onay bekleniyor': 'Awaiting approval', 'Bekleme listesinde': 'On the waitlist',
+    'Kulüp kaydını onayladığında QR biletin burada görünecek. Bu sayfayı kaydet ya da sonra tekrar aç.': 'Your QR ticket will appear here once the club approves your sign-up. Bookmark this page or open it again later.',
+    'Etkinlik dolu; bekleme listesindesin. Yer açılırsa biletin burada görünecek.': 'The event is full; you’re on the waitlist. If a spot opens up, your ticket will appear here.',
+    'İCAP BİLETİ': 'ICAP TICKET',
+    'Kapıda bu QR kodu göster. Ekran görüntüsü de olur.': 'Show this QR code at the door. A screenshot works too.',
+    'Hesap aç, yerini ayır': 'Create an account, save your spot',
+    'Giriş yap': 'Log in',
+    '30 saniye sürer. Aynı hesapla icap uygulamasına da girersin.': 'Takes 30 seconds. You can use the same account in the icap app.',
+    'icap hesabınla giriş yap.': 'Log in with your icap account.',
+    'Yeni hesap': 'New account',
+    'Ad Soyad': 'Full name',
+    'Üniversiten (isteğe bağlı)': 'Your university (optional)',
+    'Bölüm (ör. Bilgisayar Müh.)': 'Department (e.g. Computer Eng.)',
+    'E-posta': 'Email',
+    'Şifre (en az 6 karakter)': 'Password (at least 6 characters)',
+    'Şifre': 'Password',
+    'Aydınlatma Metni': 'Privacy Notice',
+    'Hesap aç ve katıl': 'Create account & join',
+    'Giriş yap ve katıl': 'Log in & join',
+    'Şifremi unuttum': 'Forgot password',
+    'Devlet': 'State', 'Vakıf': 'Foundation', 'KKTC': 'TRNC', 'Meslek YO': 'Vocational school',
+    'Tarih': 'Date', 'Yer': 'Location', 'Yol tarifi al →': 'Get directions →',
+    'Etkinlik sona erdi': 'This event has ended',
+    '{n} kişi katıldı': '{n} people attended',
+    '{n} kişi geliyor': '{n} people going',
+    'Yeni açıldı, ilk gelenlerden ol': 'Just opened. Be one of the first!',
+    'Dolu': 'Full', '{n} yer': '{n} spots left',
+    'Kampüs dışı': 'Off campus', 'SKS onaylı': 'Approved by Student Affairs', 'Resmî kulüp': 'Official club', 'Ekip': 'Crew', 'Buluşma': 'Meetup',
+    'Yemekte': 'Over a meal', 'İkram var': 'Free food', 'Online': 'Online', 'Kayıtlar kulüp onayıyla kesinleşir': 'Sign-ups are confirmed once the club approves',
+    'Sona erdi': 'Ended', 'Arkadaşına gönder': 'Send to a friend',
+    'Bekleme listesine gir': 'Join the waitlist', 'Katılım iste': 'Request to join', 'Katıl': 'Join',
+    'Fiyat': 'Price', 'Ücretsiz': 'Free',
+    'icap\'te yerini ayır 👉 ': 'Save your spot on icap 👉 ',
+    'Adını ve soyadını yaz.': 'Enter your first and last name.',
+    'Geçerli bir e-posta adresi gir.': 'Enter a valid email address.',
+    'Şifre en az 6 karakter olmalı.': 'Password must be at least 6 characters.',
+    'Devam etmek için Aydınlatma Metni onayını işaretle.': 'To continue, tick the Privacy Notice consent box.',
+    'E-postanı doğrulaman gerekiyor. Gelen kutunu kontrol et.': 'You need to verify your email. Check your inbox.',
+    'Önce e-posta adresini yaz, sıfırlama bağlantısını oraya gönderelim.': 'Enter your email address first so we can send the reset link there.',
+    'Bu e-postayla bir hesap varsa şifre sıfırlama bağlantısı gönderdik. Gelen kutunu kontrol et.': 'If an account exists for this email, we’ve sent a password reset link. Check your inbox.',
+    'Bu etkinliğin biletini icap uygulamasından alabilirsin: etkinliği uygulamada aç ve "Öde ve katıl"a dokun.': 'You can get a ticket for this event in the icap app: open the event in the app and tap “Pay & join”.',
+    'E-posta veya şifre hatalı.': 'Incorrect email or password.',
+    'Bu e-posta ile zaten bir hesap var. “Giriş yap” sekmesini kullan.': 'An account with this email already exists. Use the “Log in” tab.',
+    'Bağlantı hatası. İnternetini kontrol et.': 'Connection error. Check your internet connection.',
+    'Çok sık denedin. Bir dakika bekleyip tekrar dene.': 'Too many attempts. Wait a minute and try again.',
+    // Sunucudan gelen bilinen hata metinleri (register_event)
+    'Bu etkinlik sona erdi': 'This event has ended',
+    'Etkinlik bulunamadı': 'Event not found',
+    'Önce giriş yap': 'Please log in first',
+    'Sayfa yüklenemedi. Bağlantını kontrol edip yenile.': 'The page couldn’t load. Check your connection and refresh.',
+    'Etkinlik yüklenemedi. Bağlantını kontrol edip sayfayı yenile.': 'The event couldn’t load. Check your connection and refresh the page.',
+    'Etkinlik kaldırılmış ya da link hatalı olabilir.': 'The event may have been removed, or the link may be wrong.',
+    'Yaklaşan etkinlikler': 'Upcoming events',
+    'Şu an yaklaşan etkinlik yok.': 'No upcoming events right now.',
+    'Davet kodu bulunamadı ya da buluşma sona erdi.': 'Invite code not found, or the meetup has ended.',
+    '{who} seni davet etti': '{who} invited you',
+    'Katılmak için icap uygulamasında <b>Bildirimler → Davet kodun mu var?</b> kısmına bu kodu gir:': 'To join, enter this code in the icap app under <b>Notifications → Got an invite code?</b>:',
+  };
+  // T('Türkçe metin', {n: 3}) → dil İngilizceyse karşılığı; {ad} yer tutucuları düz metinle doldurulur (HTML'e giderken esc gerekir)
+  function T(s, v) {
+    var r = (isEn() && D[s]) || s;
+    return v ? r.replace(/\{(\w+)\}/g, function (m, k) { return v[k] != null ? String(v[k]) : m; }) : r;
+  }
+
   var GRAD = {
     Teknoloji: ['#5B21B6', '#7C3AED', '#22D3EE'], 'Müzik': ['#FF3D8B', '#FF8A00'], Spor: ['#C6F432', '#22D3EE'],
     Kariyer: ['#FF8A00', '#FF3D8B'], Sanat: ['#15111F', '#7C3AED'],
@@ -36,25 +109,25 @@
   function TZo(tz) { return { timeZone: tz || 'Europe/Istanbul' }; }
   function fmtDate(iso, tz) {
     var d = new Date(iso);
-    var wd = d.toLocaleDateString('tr-TR', Object.assign({ weekday: 'long' }, TZo(tz)));
-    var dm = d.toLocaleDateString('tr-TR', Object.assign({ day: 'numeric', month: 'long' }, TZo(tz)));
+    var wd = d.toLocaleDateString(LOC(), Object.assign({ weekday: 'long' }, TZo(tz)));
+    var dm = d.toLocaleDateString(LOC(), Object.assign({ day: 'numeric', month: 'long' }, TZo(tz)));
     return wd + ', ' + dm;
   }
-  function fmtTime(iso, tz) { return new Date(iso).toLocaleTimeString('tr-TR', Object.assign({ hour: '2-digit', minute: '2-digit' }, TZo(tz))) + (ABBR[tz] ? ' ' + ABBR[tz] : ''); }
+  function fmtTime(iso, tz) { return new Date(iso).toLocaleTimeString(LOC(), Object.assign(isEn() ? { hour: 'numeric', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit' }, TZo(tz))) + (ABBR[tz] ? ' ' + ABBR[tz] : ''); }
   var TZ = TZo();
-  function mon(iso) { return new Date(iso).toLocaleDateString('tr-TR', Object.assign({ month: 'short' }, TZ)).toLocaleUpperCase('tr-TR').replace('.', ''); }
-  function day(iso) { return new Date(iso).toLocaleDateString('tr-TR', Object.assign({ day: 'numeric' }, TZ)); }
-  function price(p) { return p > 0 ? '₺' + p : 'Ücretsiz'; }
+  function mon(iso) { return new Date(iso).toLocaleDateString(LOC(), Object.assign({ month: 'short' }, TZ)).toLocaleUpperCase(LOC()).replace('.', ''); }
+  function day(iso) { return new Date(iso).toLocaleDateString(LOC(), Object.assign({ day: 'numeric' }, TZ)); }
+  function price(p) { return p > 0 ? '₺' + p : T('Ücretsiz'); }
   function trErr(m) {
     m = String(m || ''); var l = m.toLowerCase();
-    if (l.indexOf('invalid login') >= 0) return 'E-posta veya şifre hatalı.';
-    if (l.indexOf('already registered') >= 0) return 'Bu e-posta ile zaten bir hesap var. “Giriş yap” sekmesini kullan.';
-    if (l.indexOf('password should') >= 0) return 'Şifre en az 6 karakter olmalı.';
-    if (l.indexOf('invalid email') >= 0 || l.indexOf('validate email') >= 0) return 'Geçerli bir e-posta adresi gir.';
-    if (l.indexOf('fetch') >= 0 || l.indexOf('network') >= 0) return 'Bağlantı hatası. İnternetini kontrol et.';
-    if (l.indexOf('email not confirmed') >= 0) return 'E-postanı doğrulaman gerekiyor. Gelen kutunu kontrol et.';
-    if (l.indexOf('rate limit') >= 0 || l.indexOf('for security purposes') >= 0) return 'Çok sık denedin. Bir dakika bekleyip tekrar dene.';
-    return m;
+    if (l.indexOf('invalid login') >= 0) return T('E-posta veya şifre hatalı.');
+    if (l.indexOf('already registered') >= 0) return T('Bu e-posta ile zaten bir hesap var. “Giriş yap” sekmesini kullan.');
+    if (l.indexOf('password should') >= 0) return T('Şifre en az 6 karakter olmalı.');
+    if (l.indexOf('invalid email') >= 0 || l.indexOf('validate email') >= 0) return T('Geçerli bir e-posta adresi gir.');
+    if (l.indexOf('fetch') >= 0 || l.indexOf('network') >= 0) return T('Bağlantı hatası. İnternetini kontrol et.');
+    if (l.indexOf('email not confirmed') >= 0 || l.indexOf('e-postanı doğrulaman') >= 0) return T('E-postanı doğrulaman gerekiyor. Gelen kutunu kontrol et.');
+    if (l.indexOf('rate limit') >= 0 || l.indexOf('for security purposes') >= 0) return T('Çok sık denedin. Bir dakika bekleyip tekrar dene.');
+    return T(m);
   }
   // Davet kaynağı (Interaction Capture · Invite): WhatsApp linki, afişteki QR ya da doğrudan web
   // Üniversiteler (YÖK listesi; build.py sayfaya gömer): [id, ad, kısaltma, tür]
@@ -91,7 +164,7 @@
     var u = S.uni ? findUni(S.uni) : null;
     return '<label class="field">' +
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg>' +
-      '<input id="uniq" type="text" placeholder="Üniversiten (isteğe bağlı)" autocomplete="off" value="' + esc(u ? u[1] : (S.uniText || '')) + '">' +
+      '<input id="uniq" type="text" placeholder="' + esc(T('Üniversiten (isteğe bağlı)')) + '" autocomplete="off" value="' + esc(u ? u[1] : (S.uniText || '')) + '">' +
       (u ? '<span class="ok">✓</span>' : '') + '</label><div id="unisug" class="sug"></div>';
   }
   function bindUni() {
@@ -102,7 +175,7 @@
       var ok = inp.parentNode.querySelector('.ok'); if (ok) ok.remove();
       var list = searchUnis(inp.value);
       box.innerHTML = list.map(function (u) {
-        return '<button type="button" data-u="' + u[0] + '"><b>' + esc(u[1]) + '</b><small>' + esc(TYPE[u[3]] || '') + '</small></button>';
+        return '<button type="button" data-u="' + u[0] + '"><b>' + esc(u[1]) + '</b><small>' + esc(TYPE[u[3]] ? T(TYPE[u[3]]) : '') + '</small></button>';
       }).join('');
       var bs = box.querySelectorAll('button');
       for (var i = 0; i < bs.length; i++) bs[i].onclick = function (e) { S.uni = e.currentTarget.getAttribute('data-u'); S.uniText = ''; box.innerHTML = ''; inp.value = findUni(S.uni)[1]; inp.insertAdjacentHTML('afterend', '<span class="ok">✓</span>'); };
@@ -116,10 +189,10 @@
   function cover(ev) {
     if (ev.cover_url) {
       var u = cssUrl(ev.cover_url);
-      return '<div class="poster"><div class="poster-bg" style="background-image:url(&quot;' + u + '&quot;)"></div><img src="' + esc(u) + '" alt="' + esc(ev.title) + ' afişi"></div>';
+      return '<div class="poster"><div class="poster-bg" style="background-image:url(&quot;' + u + '&quot;)"></div><img src="' + esc(u) + '" alt="' + esc(T('{t} afişi', { t: ev.title })) + '"></div>';
     }
     var word = ev.title.split(':')[0].split(' ').slice(0, 2).join('<br>');
-    var c = ev.clubs || (ev.kind === 'meetup' ? { name: ev.host_name || 'Bir öğrenci', short: '', color: '#7C3AED' } : {});
+    var c = ev.clubs || (ev.kind === 'meetup' ? { name: ev.host_name || T('Bir öğrenci'), short: '', color: '#7C3AED' } : {});
     return '<div class="cover' + (DARK[ev.category] ? ' dark' : '') + '" style="background:' + grad(ev.category) + '">' +
       '<div class="word">' + word.split('<br>').map(esc).join('<br>') + '</div>' +
       '<div class="club"><i style="background:' + cssColor(c.color, '#C6F432') + '">' + esc(c.short || '') + '</i>' + esc(c.name || '') + '</div></div>';
@@ -130,33 +203,42 @@
     var label = { approved: ['Bilet hazır', 'green'], checked_in: ['Giriş yapıldı', 'green'], pending: ['Onay bekleniyor', 'orange'], waitlist: ['Bekleme listesinde', 'pink'] }[r.status] || ['', ''];
     var body = ok
       ? '<div class="qr" id="qr"></div><div class="code">' + esc(r.ticket_code) + '</div>'
-      : '<div class="wait">' + (r.status === 'pending'
-        ? 'Kulüp kaydını onayladığında QR biletin burada görünecek. Bu sayfayı kaydet ya da sonra tekrar aç.'
-        : 'Etkinlik dolu; bekleme listesindesin. Yer açılırsa biletin burada görünecek.') + '</div>';
+      : '<div class="wait">' + esc(r.status === 'pending'
+        ? T('Kulüp kaydını onayladığında QR biletin burada görünecek. Bu sayfayı kaydet ya da sonra tekrar aç.')
+        : T('Etkinlik dolu; bekleme listesindesin. Yer açılırsa biletin burada görünecek.')) + '</div>';
     return '<div class="ticket"><div class="head" style="background:' + grad(ev.category) + (DARK[ev.category] ? ';color:#15111F' : '') + '">' +
-      '<small>İCAP BİLETİ</small><b>' + esc(ev.title) + '</b></div>' + body +
-      '<div class="foot"><span>' + esc(fmtDate(ev.starts_at, ev.tz)) + ' · ' + esc(fmtTime(ev.starts_at, ev.tz)) + '</span><span class="chip ' + label[1] + '">' + label[0] + '</span></div></div>' +
-      (ok ? '<p class="note">Kapıda bu QR kodu göster. Ekran görüntüsü de olur.</p>' : '');
+      '<small>' + esc(T('İCAP BİLETİ')) + '</small><b>' + esc(ev.title) + '</b></div>' + body +
+      '<div class="foot"><span>' + esc(fmtDate(ev.starts_at, ev.tz)) + ' · ' + esc(fmtTime(ev.starts_at, ev.tz)) + '</span><span class="chip ' + label[1] + '">' + esc(label[0] ? T(label[0]) : '') + '</span></div></div>' +
+      (ok ? '<p class="note">' + esc(T('Kapıda bu QR kodu göster. Ekran görüntüsü de olur.')) + '</p>' : '');
+  }
+
+  // Kayıt formundaki açık rıza: "Aydınlatma Metni" / "Privacy Notice" ifadesi gizlilik sayfasına bağlantı olur
+  function consentHtml() {
+    var en = isEn(), name = T('Aydınlatma Metni');
+    var text = (en ? (window.ICAP_CONSENT_EN || window.ICAP_CONSENT) : window.ICAP_CONSENT) || '';
+    return '<a href="' + ROOT + (en ? 'en/privacy/' : 'kvkk/') + '" target="_blank" rel="noopener">' + esc(name) + '</a>' + esc(text.replace(name, ''));
   }
 
   function formHtml() {
     var su = S.tab === 'signup';
-    return '<div class="card" id="form"><h2>' + (su ? 'Hesap aç, yerini ayır' : 'Giriş yap') + '</h2>' +
-      '<p class="sub">' + (su ? '30 saniye sürer. Aynı hesapla icap uygulamasına da girersin.' : 'icap hesabınla giriş yap.') + '</p>' +
-      '<div class="tabs"><button data-tab="signup" class="' + (su ? 'on' : '') + '">Yeni hesap</button><button data-tab="login" class="' + (su ? '' : 'on') + '">Giriş yap</button></div>' +
-      (su ? field('name', ICON.user, 'Ad Soyad', 'text', 'name') + uniField() + field('dept', ICON.school, 'Bölüm (ör. Bilgisayar Müh.)', 'text', 'organization-title') : '') +
-      field('email', ICON.mail, 'E-posta', 'email', 'email') +
-      field('pw', ICON.lock, su ? 'Şifre (en az 6 karakter)' : 'Şifre', 'password', su ? 'new-password' : 'current-password') +
-      (su ? '<label class="consent"><input type="checkbox" id="kvkk"><span><a href="' + ROOT + 'kvkk/" target="_blank" rel="noopener">Aydınlatma Metni</a>' + esc((window.ICAP_CONSENT || '').replace('Aydınlatma Metni', '')) + '</span></label>' : '') +
+    return '<div class="card" id="form"><h2>' + esc(su ? T('Hesap aç, yerini ayır') : T('Giriş yap')) + '</h2>' +
+      '<p class="sub">' + esc(su ? T('30 saniye sürer. Aynı hesapla icap uygulamasına da girersin.') : T('icap hesabınla giriş yap.')) + '</p>' +
+      '<div class="tabs"><button data-tab="signup" class="' + (su ? 'on' : '') + '">' + esc(T('Yeni hesap')) + '</button><button data-tab="login" class="' + (su ? '' : 'on') + '">' + esc(T('Giriş yap')) + '</button></div>' +
+      (su ? field('name', ICON.user, T('Ad Soyad'), 'text', 'name') + uniField() + field('dept', ICON.school, T('Bölüm (ör. Bilgisayar Müh.)'), 'text', 'organization-title') : '') +
+      field('email', ICON.mail, T('E-posta'), 'email', 'email') +
+      field('pw', ICON.lock, su ? T('Şifre (en az 6 karakter)') : T('Şifre'), 'password', su ? 'new-password' : 'current-password') +
+      (su ? '<label class="consent"><input type="checkbox" id="kvkk"><span>' + consentHtml() + '</span></label>' : '') +
       (S.err ? '<div class="err">' + esc(S.err) + '</div>' : '') +
       (S.info ? '<div class="err" style="background:var(--tint-l);color:var(--lime-d)">' + esc(S.info) + '</div>' : '') +
-      '<button class="btn" id="go"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? '<span class="spin"></span>' : (su ? 'Hesap aç ve katıl' : 'Giriş yap ve katıl')) + '</button>' +
-      (su ? '' : '<p class="note"><a href="#" id="forgot" style="color:var(--violet);font-weight:700">Şifremi unuttum</a></p>') + '</div>';
+      '<button class="btn" id="go"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? '<span class="spin"></span>' : esc(su ? T('Hesap aç ve katıl') : T('Giriş yap ve katıl'))) + '</button>' +
+      (su ? '' : '<p class="note"><a href="#" id="forgot" style="color:var(--violet);font-weight:700">' + esc(T('Şifremi unuttum')) + '</a></p>') + '</div>';
   }
   function field(id, icon, ph, type, ac) {
     var v = (document.getElementById(id) || {}).value || '';
     return '<label class="field">' + icon + '<input id="' + id + '" type="' + type + '" placeholder="' + esc(ph) + '" autocomplete="' + ac + '" value="' + esc(v) + '"></label>';
   }
+
+  function chip(text, cls) { return '<span class="chip' + (cls ? ' ' + cls : '') + '">' + esc(T(text)) + '</span>'; }
 
   function renderEvent() {
     var ev = S.ev;
@@ -167,18 +249,18 @@
     var h = cover(ev) +
       '<h1 class="title">' + esc(ev.title) + '</h1>' +
       '<div class="info">' +
-      '<div><span class="ic">' + ICON.cal + '</span><span><small>Tarih</small><strong>' + esc(fmtDate(ev.starts_at, ev.tz)) + ' · ' + esc(fmtTime(ev.starts_at, ev.tz)) + '</strong></span></div>' +
-      '<div><span class="ic">' + ICON.pin + '</span><span><small>Yer</small><strong>' + esc(ev.place) + '</strong></span></div></div>' +
-      (ev.lat != null ? '<a class="map" href="https://www.google.com/maps/search/?api=1&query=' + ev.lat + ',' + ev.lng + '" target="_blank" rel="noopener"><div id="evmap"></div><span>Yol tarifi al →</span></a>' : '') +
+      '<div><span class="ic">' + ICON.cal + '</span><span><small>' + esc(T('Tarih')) + '</small><strong>' + esc(fmtDate(ev.starts_at, ev.tz)) + ' · ' + esc(fmtTime(ev.starts_at, ev.tz)) + '</strong></span></div>' +
+      '<div><span class="ic">' + ICON.pin + '</span><span><small>' + esc(T('Yer')) + '</small><strong>' + esc(ev.place) + '</strong></span></div></div>' +
+      (ev.lat != null ? '<a class="map" href="https://www.google.com/maps/search/?api=1&query=' + ev.lat + ',' + ev.lng + '" target="_blank" rel="noopener"><div id="evmap"></div><span>' + esc(T('Yol tarifi al →')) + '</span></a>' : '') +
       (over
-        ? '<div class="social"><span>Etkinlik sona erdi</span>' + (S.going >= 3 ? '<span class="muted">' + S.going + ' kişi katıldı</span>' : '') + '</div>'
-        : '<div class="social"><span>' + (S.going >= 3 ? S.going + ' kişi geliyor' : 'Yeni açıldı, ilk gelenlerden ol') + '</span><div class="bar"><i style="width:' + pct + '%"></i></div><span class="muted">' + (full ? 'Dolu' : left + ' yer') + '</span></div>') +
-      ((ev.approval_required || ev.off_campus || ev.has_food || ev.online || ev.permit_status === 'approved' || (ev.clubs && (ev.clubs.official || ev.clubs.kind === 'crew')) || ev.kind === 'meetup' || ev.venue_type === 'food') ? '<p style="margin-bottom:12px;display:flex;gap:6px;flex-wrap:wrap">' + (ev.off_campus ? '<span class="chip orange">Kampüs dışı</span>' : '') + (ev.permit_status === 'approved' ? '<span class="chip">SKS onaylı</span>' : '') + (ev.clubs && ev.clubs.official ? '<span class="chip">Resmî kulüp</span>' : '') + (ev.clubs && ev.clubs.kind === 'crew' ? '<span class="chip">Ekip</span>' : '') + (ev.kind === 'meetup' ? '<span class="chip">Buluşma</span>' : '') + (ev.venue_type === 'food' ? '<span class="chip orange">Yemekte</span>' : '') + (ev.has_food ? '<span class="chip orange">İkram var</span>' : '') + (ev.online ? '<span class="chip">Online</span>' : '') + (ev.approval_required ? '<span class="chip">Kayıtlar kulüp onayıyla kesinleşir</span>' : '') + '</p>' : '') +
+        ? '<div class="social"><span>' + esc(T('Etkinlik sona erdi')) + '</span>' + (S.going >= 3 ? '<span class="muted">' + esc(T('{n} kişi katıldı', { n: S.going })) + '</span>' : '') + '</div>'
+        : '<div class="social"><span>' + esc(S.going >= 3 ? T('{n} kişi geliyor', { n: S.going }) : T('Yeni açıldı, ilk gelenlerden ol')) + '</span><div class="bar"><i style="width:' + pct + '%"></i></div><span class="muted">' + esc(full ? T('Dolu') : T('{n} yer', { n: left })) + '</span></div>') +
+      ((ev.approval_required || ev.off_campus || ev.has_food || ev.online || ev.permit_status === 'approved' || (ev.clubs && (ev.clubs.official || ev.clubs.kind === 'crew')) || ev.kind === 'meetup' || ev.venue_type === 'food') ? '<p style="margin-bottom:12px;display:flex;gap:6px;flex-wrap:wrap">' + (ev.off_campus ? chip('Kampüs dışı', 'orange') : '') + (ev.permit_status === 'approved' ? chip('SKS onaylı') : '') + (ev.clubs && ev.clubs.official ? chip('Resmî kulüp') : '') + (ev.clubs && ev.clubs.kind === 'crew' ? chip('Ekip') : '') + (ev.kind === 'meetup' ? chip('Buluşma') : '') + (ev.venue_type === 'food' ? chip('Yemekte', 'orange') : '') + (ev.has_food ? chip('İkram var', 'orange') : '') + (ev.online ? chip('Online') : '') + (ev.approval_required ? chip('Kayıtlar kulüp onayıyla kesinleşir') : '') + '</p>' : '') +
       (ev.about ? '<p class="about">' + esc(ev.about) + '</p>' : '');
     if (S.reg) h += ticketHtml();
     else if (S.showForm && !S.session && !over) h += formHtml();
     else if (S.err) h += '<div class="err">' + esc(S.err) + '</div>';
-    h += '<footer><a href="' + ROOT + '">icap</a> · Invite · Connect · Attend · Post · <a href="' + ROOT + 'kvkk/">KVKK</a></footer>';
+    h += '<footer><a href="' + ROOT + '">icap</a> · Invite · Connect · Attend · Post · <a href="' + ROOT + (isEn() ? 'en/privacy/">Privacy' : 'kvkk/">KVKK') + '</a></footer>';
     $app.innerHTML = h;
 
     // Mini harita (OpenStreetMap)
@@ -204,11 +286,11 @@
 
     // Alt bar
     var cta;
-    if (over) cta = '<button class="btn" disabled>Sona erdi</button>';
-    else if (S.reg) cta = '<button class="btn wa" id="share">' + ICON.wa + ' Arkadaşına gönder</button>';
+    if (over) cta = '<button class="btn" disabled>' + esc(T('Sona erdi')) + '</button>';
+    else if (S.reg) cta = '<button class="btn wa" id="share">' + ICON.wa + ' ' + esc(T('Arkadaşına gönder')) + '</button>';
     else if (S.busy) cta = '<button class="btn" disabled><span class="spin"></span></button>';
-    else cta = '<button class="btn" id="join">' + (full ? 'Bekleme listesine gir' : ev.approval_required ? 'Katılım iste' : 'Katıl') + '</button>';
-    $sticky.innerHTML = '<div class="in"><div class="price"><small>Fiyat</small><b>' + price(ev.price) + '</b></div>' + cta + '</div>';
+    else cta = '<button class="btn" id="join">' + esc(full ? T('Bekleme listesine gir') : ev.approval_required ? T('Katılım iste') : T('Katıl')) + '</button>';
+    $sticky.innerHTML = '<div class="in"><div class="price"><small>' + esc(T('Fiyat')) + '</small><b>' + esc(price(ev.price)) + '</b></div>' + cta + '</div>';
     $sticky.classList.toggle('hide', !!(S.showForm && !S.session && !S.reg && !over));
     var j = document.getElementById('join'); if (j) j.onclick = join;
     var sh = document.getElementById('share'); if (sh) sh.onclick = share;
@@ -216,7 +298,7 @@
 
   function share() {
     var link = location.origin + location.pathname + '?k=wa';
-    var text = S.ev.title + '\n' + fmtDate(S.ev.starts_at, S.ev.tz) + ' · ' + fmtTime(S.ev.starts_at, S.ev.tz) + '\n' + S.ev.place + '\nicap\'te yerini ayır 👉 ' + link;
+    var text = S.ev.title + '\n' + fmtDate(S.ev.starts_at, S.ev.tz) + ' · ' + fmtTime(S.ev.starts_at, S.ev.tz) + '\n' + S.ev.place + '\n' + T('icap\'te yerini ayır 👉 ') + link;
     location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
   }
 
@@ -238,10 +320,10 @@
     var name = su ? (document.getElementById('name').value || '').trim() : '';
     var dept = su ? (document.getElementById('dept').value || '').trim() : '';
     var uni = su ? (S.uni || '') : '';
-    if (su && name.length < 3) { S.err = 'Adını ve soyadını yaz.'; return renderEvent(); }
-    if (!/\S+@\S+\.\S+/.test(email)) { S.err = 'Geçerli bir e-posta adresi gir.'; return renderEvent(); }
-    if (pw.length < 6) { S.err = 'Şifre en az 6 karakter olmalı.'; return renderEvent(); }
-    if (su && !document.getElementById('kvkk').checked) { S.err = 'Devam etmek için Aydınlatma Metni onayını işaretle.'; return renderEvent(); }
+    if (su && name.length < 3) { S.err = T('Adını ve soyadını yaz.'); return renderEvent(); }
+    if (!/\S+@\S+\.\S+/.test(email)) { S.err = T('Geçerli bir e-posta adresi gir.'); return renderEvent(); }
+    if (pw.length < 6) { S.err = T('Şifre en az 6 karakter olmalı.'); return renderEvent(); }
+    if (su && !document.getElementById('kvkk').checked) { S.err = T('Devam etmek için Aydınlatma Metni onayını işaretle.'); return renderEvent(); }
     S.busy = true; S.err = null; S.info = null; renderEvent();
     var p = su
       // Doğrulama bağlantısı bu etkinlik sayfasına döner: kişi girişli olarak geri gelir ve kaydını tamamlar
@@ -259,11 +341,11 @@
   function forgot() {
     var email = ((document.getElementById('email') || {}).value || '').trim();
     S.err = null; S.info = null;
-    if (!/\S+@\S+\.\S+/.test(email)) { S.err = 'Önce e-posta adresini yaz, sıfırlama bağlantısını oraya gönderelim.'; return renderEvent(); }
+    if (!/\S+@\S+\.\S+/.test(email)) { S.err = T('Önce e-posta adresini yaz, sıfırlama bağlantısını oraya gönderelim.'); return renderEvent(); }
     S.busy = true; renderEvent();
     sb.auth.resetPasswordForEmail(email, { redirectTo: new URL(ROOT + 'hesap/', location.href).href }).then(function (r) {
       if (r.error) throw r.error;
-      S.busy = false; S.info = 'Bu e-postayla bir hesap varsa şifre sıfırlama bağlantısı gönderdik. Gelen kutunu kontrol et.'; renderEvent();
+      S.busy = false; S.info = T('Bu e-postayla bir hesap varsa şifre sıfırlama bağlantısı gönderdik. Gelen kutunu kontrol et.'); renderEvent();
     }).catch(function (e) { S.busy = false; S.err = trErr(e.message); renderEvent(); });
   }
 
@@ -280,7 +362,7 @@
       .catch(function (e) {
         S.busy = false;
         // Çevrimiçi ödeme açıkken ücretli bilet yalnızca uygulamadan alınır (kart sayfası uygulamadan açılır)
-        S.err = /ücretli/i.test(e.message || '') ? 'Bu etkinliğin biletini icap uygulamasından alabilirsin: etkinliği uygulamada aç ve "Öde ve katıl"a dokun.' : trErr(e.message);
+        S.err = /ücretli/i.test(e.message || '') ? T('Bu etkinliğin biletini icap uygulamasından alabilirsin: etkinliği uygulamada aç ve "Öde ve katıl"a dokun.') : trErr(e.message);
         renderEvent();
       });
   }
@@ -289,26 +371,38 @@
     return sb.from('event_stats').select('going').eq('event_id', S.ev.id).maybeSingle().then(function (r) { S.going = (r.data && r.data.going) || 0; });
   }
 
+  // Ölçüm: etkinlik sayfası görüntülenmesi (tarayıcı oturumu başına etkinlik başına bir kez).
+  // Fire-and-forget: sunucu işlevi yoksa ya da hata verirse sayfa etkilenmez.
+  var viewed = {};
+  function trackView(evId) {
+    var k = 'icap-viewed-' + evId;
+    if (viewed[k]) return;
+    viewed[k] = true;
+    try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) { /* gizli sekme: yalnızca bu sayfa için say */ }
+    try { sb.rpc('track_view', { p_event: evId, p_source: source() }).then(function () {}, function () {}); } catch (e) { /* yok say */ }
+  }
+
   function loadEvent(id) {
-    if (!sb) { $app.innerHTML = '<div class="err">Sayfa yüklenemedi. Bağlantını kontrol edip yenile.</div>'; return; }
+    if (!sb) { $app.innerHTML = '<div class="err">' + esc(T('Sayfa yüklenemedi. Bağlantını kontrol edip yenile.')) + '</div>'; return; }
     Promise.all([
       sb.from('events').select('id,title,place,starts_at,price,capacity,category,about,approval_required,cover_url,off_campus,has_food,online,permit_status,lat,lng,clubs(name,short,color,university,official,kind),kind,host_name,venue_type,tz,ends_at').eq('id', id).maybeSingle(),
       sb.from('event_stats').select('going').eq('event_id', id).maybeSingle(),
       sb.auth.getSession(),
     ]).then(function (r) {
       // Kulübü görünmeyen (reddedilmiş/onay bekleyen) etkinlik: bulunamadı say
-      if (r[0].data && !r[0].data.clubs && r[0].data.kind === 'meetup') r[0].data.clubs = { name: r[0].data.host_name || 'Bir öğrenci', short: '', color: '#7C3AED', university: '' };
+      if (r[0].data && !r[0].data.clubs && r[0].data.kind === 'meetup') r[0].data.clubs = { name: r[0].data.host_name || T('Bir öğrenci'), short: '', color: '#7C3AED', university: '' };
       if (!r[0].data || !r[0].data.clubs) { $app.innerHTML = notFound(); $sticky.classList.add('hide'); return; }
       S.ev = r[0].data; S.going = (r[1].data && r[1].data.going) || 0; S.session = r[2].data.session;
       document.title = S.ev.title + ' · icap';
+      trackView(S.ev.id);
       if (!S.session) return renderEvent();
       return sb.from('registrations').select('status,ticket_code').eq('event_id', id).eq('user_id', S.session.user.id).neq('status', 'cancelled').maybeSingle()
         .then(function (x) { S.reg = x.data; renderEvent(); });
-    }).catch(function () { $app.innerHTML = '<div class="err">Etkinlik yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</div>'; });
+    }).catch(function () { $app.innerHTML = '<div class="err">' + esc(T('Etkinlik yüklenemedi. Bağlantını kontrol edip sayfayı yenile.')) + '</div>'; });
   }
 
   function notFound() {
-    return '<div class="card center" style="margin-top:30px"><h2>Etkinlik bulunamadı</h2><p class="sub">Etkinlik kaldırılmış ya da link hatalı olabilir.</p><a class="btn" href="' + ROOT + '" style="text-decoration:none">Yaklaşan etkinlikler</a></div>';
+    return '<div class="card center" style="margin-top:30px"><h2>' + esc(T('Etkinlik bulunamadı')) + '</h2><p class="sub">' + esc(T('Etkinlik kaldırılmış ya da link hatalı olabilir.')) + '</p><a class="btn" href="' + ROOT + '" style="text-decoration:none">' + esc(T('Yaklaşan etkinlikler')) + '</a></div>';
   }
 
   // ------------------------------------------------------------------ Ana sayfa: yaklaşan etkinlikler
@@ -318,12 +412,12 @@
     sb.from('events').select('id,title,place,starts_at,ends_at,price,category,cover_url,tz,clubs(name,university)').gte('starts_at', new Date(Date.now() - 14 * 864e5).toISOString()).order('starts_at').limit(80)
       .then(function (r) {
         var evs = (r.data || []).filter(function (e) { return e.clubs && !ended(e); }).slice(0, 40); // kulübü görünmeyen ve bitmiş etkinlikleri gösterme
-        if (!evs.length) { $list.innerHTML = '<div class="card center muted">Şu an yaklaşan etkinlik yok.</div>'; return; }
+        if (!evs.length) { $list.innerHTML = '<div class="card center muted">' + esc(T('Şu an yaklaşan etkinlik yok.')) + '</div>'; return; }
         $list.innerHTML = evs.map(function (e) {
           var cu = cssUrl(e.cover_url);
           var bg = cu ? 'url(&quot;' + cu + '&quot;) center/cover' : grad(e.category);
           return '<a class="row" href="' + ROOT + 'e/' + e.id + '/"><div class="thumb' + (e.cover_url ? ' img' : '') + '" style="background:' + bg + (DARK[e.category] ? ';color:#15111F' : '') + '"><small>' + esc(mon(e.starts_at)) + '</small><b>' + esc(day(e.starts_at)) + '</b></div>' +
-            '<div style="flex:1;min-width:0"><h3>' + esc(e.title) + '</h3><p>' + esc(campusClub(e.clubs)) + ' · ' + esc(fmtTime(e.starts_at, e.tz)) + ' · ' + price(e.price) + '</p></div></a>';
+            '<div style="flex:1;min-width:0"><h3>' + esc(e.title) + '</h3><p>' + esc(campusClub(e.clubs)) + ' · ' + esc(fmtTime(e.starts_at, e.tz)) + ' · ' + esc(price(e.price)) + '</p></div></a>';
         }).join('');
       });
   }
@@ -336,12 +430,13 @@
   if (invite && sb) {
     sb.auth.getSession().then(function (r) {
       return sb.rpc('open_invite', { p_code: invite }).then(function (x) {
-        if (x.error || !x.data) { $app.innerHTML = '<div class="err">Davet kodu bulunamadı ya da buluşma sona erdi.</div>'; return; }
+        if (x.error || !x.data) { $app.innerHTML = '<div class="err">' + esc(T('Davet kodu bulunamadı ya da buluşma sona erdi.')) + '</div>'; return; }
         if (r.data.session) return loadEvent(x.data.id);
         var d = x.data;
-        $app.innerHTML = '<div class="card" style="padding:20px"><p class="muted">' + esc(d.host_name || 'Bir arkadaşın') + ' seni davet etti</p>' +
-          '<h1 style="margin:6px 0">' + esc(d.title) + '</h1><p>' + esc(fmtDate(d.starts_at, d.tz)) + ' · ' + esc(fmtTime(d.starts_at, d.tz)) + ' · ' + esc(d.place) + (d.venue_type === 'food' ? ' · Yemekte' : '') + '</p>' +
-          '<p style="margin-top:14px">Katılmak için icap uygulamasında <b>Bildirimler → Davet kodun mu var?</b> kısmına bu kodu gir:</p>' +
+        $app.innerHTML = '<div class="card" style="padding:20px"><p class="muted">' + esc(T('{who} seni davet etti', { who: d.host_name || T('Bir arkadaşın') })) + '</p>' +
+          '<h1 style="margin:6px 0">' + esc(d.title) + '</h1><p>' + esc(fmtDate(d.starts_at, d.tz)) + ' · ' + esc(fmtTime(d.starts_at, d.tz)) + ' · ' + esc(d.place) + (d.venue_type === 'food' ? ' · ' + esc(T('Yemekte')) : '') + '</p>' +
+          // Sabit (güvenilir) metin: içinde yalnızca <b> var, kullanıcı içeriği yok
+          '<p style="margin-top:14px">' + T('Katılmak için icap uygulamasında <b>Bildirimler → Davet kodun mu var?</b> kısmına bu kodu gir:') + '</p>' +
           '<p style="font-size:28px;font-weight:800;letter-spacing:4px;margin:8px 0">' + esc(invite) + '</p></div>';
       });
     });

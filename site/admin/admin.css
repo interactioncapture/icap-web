@@ -1,4 +1,4 @@
-:root{--bg:#F6F4FB;--card:#fff;--ink:#15111F;--muted:#6B6880;--faint:#A7A4B5;--line:#ECE9F3;--violet:#7C3AED;--violet2:#6D28D9;--tv:#F3EEFF;--lime:#C6F432;--tl:#F2FCD8;--ld:#3F6212;--pink:#FF3D8B;--pt:#BE185D;--orange:#FF8A00;--to:#FFF4E5;--cyan:#22D3EE}
+:root{--bg:#F6F4FB;--card:#fff;--ink:#15111F;--muted:#6B6880;--faint:#757089;--line:#ECE9F3;--violet:#7C3AED;--violet2:#6D28D9;--tv:#F3EEFF;--lime:#C6F432;--tl:#F2FCD8;--ld:#3F6212;--pink:#FF3D8B;--pt:#BE185D;--orange:#FF8A00;--to:#FFF4E5;--cyan:#22D3EE}
 *{box-sizing:border-box;margin:0}
 body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.45;font-size:14px}
 button,input{font:inherit}

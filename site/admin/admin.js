@@ -55,7 +55,7 @@
       if (!sess) return loginView();
       $who.innerHTML = '<span>' + esc(sess.user.email) + '</span><button id="out">Çıkış</button>';
       document.getElementById('out').onclick = function () { sb.auth.signOut().then(function () { loginView(); }); };
-      return Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_clubs'), sb.rpc('list_campus_admins'), sb.rpc('admin_client_errors', { p_days: 7 }), sb.rpc('admin_payments')]).then(function (res) {
+      return Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_clubs'), sb.rpc('list_campus_admins'), sb.rpc('admin_client_errors', { p_days: 7 }), sb.rpc('admin_payments'), sb.rpc('admin_metrics', { p_days: 30 })]).then(function (res) {
         var bad = res.slice(0, 2).find(function (x) { return x.error; });
         if (bad) {
           var m = bad.error.message || '';
@@ -66,6 +66,7 @@
         S.ov = res[0].data; S.clubs = res[1].data || []; S.sks = (res[2] && !res[2].error && res[2].data) || [];
         // 026 kurulu değilse bu iki kart gizlenir (null)
         S.errs = res[3].error ? null : res[3].data || []; S.pays = res[4].error ? null : res[4].data || [];
+        S.met = res[5] && !res[5].error ? res[5].data : null; // 029 ölçüm
         render();
       });
     }).catch(function (e) { $app.innerHTML = '<div class="center"><div class="login"><h1>Yüklenemedi</h1><p class="err">' + esc(e.message) + '</p><button class="btn" onclick="location.reload()">Tekrar dene</button></div></div>'; });
@@ -150,12 +151,29 @@
       '<div class="grid"><div class="card"><h2>Öne çıkan etkinlikler <small>son 30 gün ve yaklaşan</small></h2>' +
         (top ? '<table><tr><th>Etkinlik</th><th style="text-align:right">Kayıt</th><th style="text-align:right">Giriş</th></tr>' + top + '</table>' : '<div class="empty">Etkinlik yok</div>') + '</div>' +
       '<div class="card"><h2>Son kayıtlar</h2>' + (regs ? '<table>' + regs + '</table>' : '<div class="empty">Henüz kayıt yok</div>') + '</div></div>' +
-      '<div class="card" style="margin-bottom:16px"><h2>Yeni kullanıcılar</h2>' + (users ? '<table>' + users + '</table>' : '<div class="empty">Henüz kullanıcı yok</div>') + '</div>' + sksCard() + errorsCard() + paymentsCard();
+      '<div class="card" style="margin-bottom:16px"><h2>Yeni kullanıcılar</h2>' + (users ? '<table>' + users + '</table>' : '<div class="empty">Henüz kullanıcı yok</div>') + '</div>' + metricsCard() + sksCard() + errorsCard() + paymentsCard();
 
     document.getElementById('ref').onclick = function () { this.textContent = 'Yenileniyor…'; load(); };
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) { b.onclick = function () { S.tab = b.getAttribute('data-t'); render(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('.a'), function (b) { b.onclick = function () { act(b); }; });
     bindSks(); // SKS düğmeleri kendi işleyicilerini alır (yukarıdaki genel .a işleyicisinin üzerine yazar)
+  }
+  // ---------- Büyüme: son 30 gün (yatırımcı/ekip raporu için gerçek sayılar, 029) ----------
+  function metricsCard() {
+    var m = S.met; if (!m) return '';
+    var SRC = { whatsapp: 'WhatsApp', web: 'Web', poster: 'Afiş QR', invite: 'Davet linki', app: 'Uygulama', story: 'Hikâye', link: 'Link' };
+    var conv = m.views ? Math.round(m.registrations / m.views * 100) : 0, att = m.registrations ? Math.round(m.checkins / m.registrations * 100) : 0;
+    var src = Object.keys(m.views_by_source || {}).sort(function (a, b) { return m.views_by_source[b] - m.views_by_source[a]; })
+      .map(function (k) { return '<span class="pill">' + esc(SRC[k] || k) + ' · ' + n(m.views_by_source[k]) + '</span>'; }).join(' ');
+    return '<div class="card" style="margin-top:16px"><h2>Son ' + n(m.days) + ' gün <small>gerçek kullanım · ekip ve yatırımcı raporu için</small></h2>' +
+      '<div class="kpis">' +
+        kpi('Aktif kullanıcı', n(m.active_users), n(m.users) + ' toplam · +' + n(m.new_users) + ' yeni') +
+        kpi('Davet görüntülenme', n(m.views), 'web davet sayfası') +
+        kpi('Kayıt', n(m.registrations), 'görüntülenmeye oranı: %' + conv) +
+        kpi('Kapıda giriş', n(m.checkins), 'kayıtlara oranı: %' + att) +
+        kpi('Paylaşım', n(m.shares), 'uygulamadan') +
+        kpi('Kampüs · kulüp', n(m.campuses) + ' · ' + n(m.clubs), n(m.events) + ' etkinlik') +
+      '</div>' + (src ? '<p class="legend" style="margin:10px 0 0">Görüntülenme kaynağı: ' + src + '</p>' : '') + '</div>';
   }
   // ---------- Uygulama hataları (son 7 gün, aynı mesaj gruplanmış) ----------
   function errorsCard() {

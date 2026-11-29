@@ -1,6 +1,6 @@
 :root{
   --violet:#7C3AED;--violet-d:#5B21B6;--pink:#FF3D8B;--orange:#FF8A00;--lime:#C6F432;--lime-d:#3F6212;--cyan:#22D3EE;
-  --ink:#15111F;--muted:#6B6480;--faint:#A8A1BA;--border:#ECE7F7;--divider:#F2EFF9;--bg:#F8F6FC;--card:#fff;
+  --ink:#15111F;--muted:#6B6480;--faint:#757089;--border:#ECE7F7;--divider:#F2EFF9;--bg:#F8F6FC;--card:#fff;
   --tint-v:#F3EEFF;--tint-p:#FFF1F6;--tint-o:#FFF4E5;--tint-l:#F2FCD8;--green:#16A34A;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -16,6 +16,12 @@ input{font:inherit}
 .brand b{font-size:20px;font-weight:800;letter-spacing:-.02em}
 .chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:700;background:var(--tint-v);color:var(--violet-d)}
 .chip.lime{background:var(--tint-l);color:var(--lime-d)}
+/* Dil seçimi (TR/EN): i18n.js üst bara ekler; yasal sayfalarda düz bağlantı */
+.top .chip{margin-left:auto}
+.top .lang{display:inline-flex;align-items:center;gap:2px;height:28px;margin-left:8px;padding:0 4px;border-radius:999px;background:#fff;border:1.5px solid var(--border);font-size:12px;font-weight:800;color:var(--muted);text-decoration:none;flex:none}
+.top .lang span{padding:2px 7px;border-radius:999px}
+.top .lang span.on{background:var(--ink);color:#fff}
+.top a.lang{padding:0 12px;color:var(--violet-d)}
 .chip.orange{background:var(--tint-o);color:#C2410C}
 .chip.pink{background:var(--tint-p);color:#C2185B}
 .chip.green{background:#DCFCE7;color:#15803D}
