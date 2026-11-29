@@ -39,6 +39,10 @@
     'Giriş yap ve katıl': 'Log in & join',
     'Şifremi unuttum': 'Forgot password',
     'Devlet': 'State', 'Vakıf': 'Foundation', 'KKTC': 'TRNC', 'Meslek YO': 'Vocational school',
+    '{p} · katıl': 'Join on {p}', 'Toplantıya': 'the meeting',
+    'Organizatör bağlantıyı henüz eklemedi': "The organizer hasn't added the link yet",
+    'Kaydın kesinleşince katılım bağlantısı burada açılır': 'The join link appears here once your sign-up is confirmed',
+    'Kaydolunca katılım bağlantısı burada açılır': 'Sign up and the join link will appear here',
     'Tarih': 'Date', 'Yer': 'Location', 'Yol tarifi al →': 'Get directions →',
     'Etkinlik sona erdi': 'This event has ended',
     '{n} kişi katıldı': '{n} people attended',
@@ -89,8 +93,11 @@
     'Gönüllülük': ['#BE123C', '#F43F5E', '#FDBA74'], 'Gezi': ['#0369A1', '#0EA5E9', '#FDE047'], 'Oyun': ['#4C1D95', '#C026D3', '#22D3EE'], 'Sahne': ['#7F1D1D', '#DC2626', '#F59E0B'], 'Söyleşi': ['#134E4A', '#0D9488', '#C6F432'], 'Maneviyat': ['#1E1B4B', '#4338CA', '#FBBF24'],
   };
   var DARK = { Spor: true };
+  // Online platform adları (030; bağlantının kendisi yalnızca kaydı kesinleşene ayrı tablodan gelir)
+  var PLAT = { zoom: 'Zoom', meet: 'Google Meet', teams: 'Microsoft Teams', youtube: 'YouTube', twitch: 'Twitch', discord: 'Discord', webex: 'Webex', other: 'Online' };
   var ICON = {
-    cal: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+    video: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10l6-3v10l-6-3z"/></svg>',
+    cal:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
     pin: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
     user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
     school: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg>',
@@ -240,6 +247,25 @@
 
   function chip(text, cls) { return '<span class="chip' + (cls ? ' ' + cls : '') + '">' + esc(T(text)) + '</span>'; }
 
+  // Online katılım: bağlantı yalnızca kaydı kesinleşmiş (onaylı/içeride) kişiye sunucudan gelir (RLS)
+  function joinHtml(ev) {
+    var ok = S.reg && (S.reg.status === 'approved' || S.reg.status === 'checked_in');
+    if (ok && S.joinUrl === undefined) { loadJoin(ev.id); return ''; }
+    if (ok && S.joinUrl && /^https:\/\/\S+$/i.test(S.joinUrl)) {
+      return '<a class="btn" style="margin:0 0 12px;text-decoration:none" href="' + esc(S.joinUrl) + '" target="_blank" rel="noopener">' +
+        esc(T('{p} · katıl', { p: ev.online_platform && ev.online_platform !== 'other' ? PLAT[ev.online_platform] : T('Toplantıya') })) + '</a>';
+    }
+    var msg = ok ? T('Organizatör bağlantıyı henüz eklemedi')
+      : S.reg ? T('Kaydın kesinleşince katılım bağlantısı burada açılır')
+      : T('Kaydolunca katılım bağlantısı burada açılır');
+    return '<p class="muted" style="margin:0 0 12px">' + esc(msg) + '</p>';
+  }
+  function loadJoin(id) {
+    S.joinUrl = null; // tekrar istenmesin
+    sb.from('event_online_links').select('url').eq('event_id', id).maybeSingle()
+      .then(function (r) { S.joinUrl = (r.data && r.data.url) || null; renderEvent(); }, function () {});
+  }
+
   function renderEvent() {
     var ev = S.ev;
     if (!ev) return;
@@ -250,7 +276,10 @@
       '<h1 class="title">' + esc(ev.title) + '</h1>' +
       '<div class="info">' +
       '<div><span class="ic">' + ICON.cal + '</span><span><small>' + esc(T('Tarih')) + '</small><strong>' + esc(fmtDate(ev.starts_at, ev.tz)) + ' · ' + esc(fmtTime(ev.starts_at, ev.tz)) + '</strong></span></div>' +
-      '<div><span class="ic">' + ICON.pin + '</span><span><small>' + esc(T('Yer')) + '</small><strong>' + esc(ev.place) + '</strong></span></div></div>' +
+      // Online etkinlikte konum yerine platform (hibritte ikisi birden)
+      (ev.online ? '<div><span class="ic">' + ICON.video + '</span><span><small>' + esc(T('Online')) + '</small><strong>' + esc(PLAT[ev.online_platform] || 'Online') + '</strong></span></div>' : '') +
+      (!ev.online || ev.lat != null ? '<div><span class="ic">' + ICON.pin + '</span><span><small>' + esc(T('Yer')) + '</small><strong>' + esc(ev.place) + '</strong></span></div>' : '') + '</div>' +
+      (ev.online && !over ? joinHtml(ev) : '') +
       (ev.lat != null ? '<a class="map" href="https://www.google.com/maps/search/?api=1&query=' + ev.lat + ',' + ev.lng + '" target="_blank" rel="noopener"><div id="evmap"></div><span>' + esc(T('Yol tarifi al →')) + '</span></a>' : '') +
       (over
         ? '<div class="social"><span>' + esc(T('Etkinlik sona erdi')) + '</span>' + (S.going >= 3 ? '<span class="muted">' + esc(T('{n} kişi katıldı', { n: S.going })) + '</span>' : '') + '</div>'
@@ -385,7 +414,7 @@
   function loadEvent(id) {
     if (!sb) { $app.innerHTML = '<div class="err">' + esc(T('Sayfa yüklenemedi. Bağlantını kontrol edip yenile.')) + '</div>'; return; }
     Promise.all([
-      sb.from('events').select('id,title,place,starts_at,price,capacity,category,about,approval_required,cover_url,off_campus,has_food,online,permit_status,lat,lng,clubs(name,short,color,university,official,kind),kind,host_name,venue_type,tz,ends_at').eq('id', id).maybeSingle(),
+      sb.from('events').select('id,title,place,starts_at,price,capacity,category,about,approval_required,cover_url,off_campus,has_food,online,permit_status,lat,lng,clubs(name,short,color,university,official,kind),kind,host_name,venue_type,tz,ends_at,online_platform').eq('id', id).maybeSingle(),
       sb.from('event_stats').select('going').eq('event_id', id).maybeSingle(),
       sb.auth.getSession(),
     ]).then(function (r) {
