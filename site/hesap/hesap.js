@@ -10,6 +10,11 @@
   function params(s) { var p = {}; new URLSearchParams(String(s || '').replace(/^[#?]/, '')).forEach(function (v, k) { p[k] = v; }); return p; }
   var hash = params(window.ICAP_AUTH_HASH), query = params(window.ICAP_AUTH_QUERY);
   var type = hash.type || query.type || '';
+  // Sayfa yenilenince adres temizlenmiş olur: şifre sıfırlama adımı oturum boyunca hatırlanır
+  try {
+    if (type === 'recovery') sessionStorage.setItem('icap-recovery', '1');
+    else if (!type && sessionStorage.getItem('icap-recovery') === '1') type = 'recovery';
+  } catch (_) { /* gizli sekme: yok say */ }
   var errCode = hash.error_code || query.error_code || '';
   var hasError = !!(hash.error || query.error || errCode);
 
@@ -63,6 +68,9 @@
       $save.disabled = true; $save.innerHTML = '<span class="spin"></span>'; $msg.innerHTML = '';
       sb.auth.updateUser({ password: a }).then(function (r) {
         if (r.error) throw r.error;
+        try { sessionStorage.removeItem('icap-recovery'); } catch (_) { /* yok say */ }
+        // Sıfırlama oturumu bu tarayıcıda açık kalmasın (ortak bilgisayar)
+        sb.auth.signOut().catch(function () {});
         card('Şifren güncellendi', 'icap uygulamasına dönüp yeni şifrenle giriş yapabilirsin.', APP_BTN);
       }).catch(function (e) {
         var m = String((e && e.message) || '').toLowerCase();

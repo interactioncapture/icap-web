@@ -102,6 +102,10 @@
     var saved = ev.badge && typeof ev.badge === 'object' ? ev.badge : {};
     S.D = Object.assign({}, DEF, { title: owner(ev) }, saved);
     if (!SIZES[S.D.size]) S.D.size = 'p34';
+    // Kayıtlı tasarım serbest JSON: stil içine yazılan alanlar yalnızca izinli değerleri alır (XSS'e karşı)
+    if (!/^#[0-9a-f]{6}$/i.test(String(S.D.color || ''))) S.D.color = DEF.color;
+    S.D.head = Math.max(20, Math.min(50, Math.round(+S.D.head) || DEF.head));
+    if (S.D.fit !== 'cover') S.D.fit = 'contain';
     S.dirty = !Object.keys(saved).length;
     history.replaceState(null, '', '?e=' + ev.id);
     $app.innerHTML = '<div class="center"><div class="spin"></div></div>';

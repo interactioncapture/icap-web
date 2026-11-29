@@ -151,9 +151,10 @@
         return cols.map(function (c) { return cell(c[0] === 'starts_at' ? new Date(r.starts_at).toLocaleString('tr-TR') : c[0] === 'university' ? ((UNIS[r.university] || {}).name || r.university) : r[c[0]]); }).join(';');
       }));
       var a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+      // window.URL: bu dosyadaki "URL" değişkeni Supabase adresi (tarayıcının URL nesnesini gölgeler)
+      a.href = window.URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
       a.download = 'icap-sks-rapor-' + S.rFrom + '-' + S.rTo + '.csv'; a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+      setTimeout(function () { window.URL.revokeObjectURL(a.href); }, 5000);
     };
   }
 

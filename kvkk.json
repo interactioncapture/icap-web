@@ -68,5 +68,69 @@
       ]
     }
   ],
-  "consent": "Aydınlatma Metni'ni okudum. Etkinlik kaydı ve giriş (check-in) için verilerimin işlenmesine ve AB'deki sunucularda saklanmasına açık rıza veriyorum."
+  "consent": "Aydınlatma Metni'ni okudum. Etkinlik kaydı ve giriş (check-in) için verilerimin işlenmesine ve AB'deki sunucularda saklanmasına açık rıza veriyorum.",
+  "title_en": "Privacy Notice under the Turkish Personal Data Protection Law (KVKK)",
+  "sections_en": [
+    {
+      "h": "1. Data controller",
+      "p": [
+        "This notice is for students and club admins who use icap, the campus events and clubs app. The data controller is icap (founder: Ali Kahraman). You can reach us at kvkk@icap.club."
+      ]
+    },
+    {
+      "h": "2. What data do we process?",
+      "p": [
+        "Identity: first and last name.",
+        "Contact: email address; the contact details you enter in a sponsorship application.",
+        "Education: university and department.",
+        "Usage and transactions: your club memberships, admin role, dues status, event sign-ups, ticket code and the time your ticket is scanned at event check-in.",
+        "App content: announcements you write as an admin, sponsors you add and events you create.",
+        "Session notes: the notes you take for sessions on an event agenda and the summaries generated from them. Only you can see your notes.",
+        "Payment (paid tickets only): amount, payment status and the payment provider's transaction number. Your card details never reach icap; they are entered directly on the payment provider's (iyzico) page.",
+        "Technical logs: when the app hits an error, the error message, screen name, device type and app version. Details such as email addresses, phone numbers and ticket codes are removed from the message before it is sent.",
+        "Camera images are not recorded; only the ticket code is read while scanning a QR code."
+      ]
+    },
+    {
+      "h": "3. Why do we process it?",
+      "p": [
+        "To open your account and manage your session; to register you for events and create your QR ticket; to verify entry at the door; to track your club membership, admin role and dues status; to show you club announcements; to keep the service secure and prevent abuse; and to report event attendance to clubs as aggregate numbers.",
+        "Optionally, if you turn it on: to edit your notes with AI and create your event summary; and, if you choose to contribute to the organizer summary, to produce an anonymous summary for the event."
+      ]
+    },
+    {
+      "h": "4. Legal grounds",
+      "p": [
+        "Account, sign-up, ticket and check-in operations: establishing and performing the contract needed to provide the service (KVKK art. 5/2-c).",
+        "Security and abuse prevention: legitimate interest (art. 5/2-f).",
+        "Storing data on servers abroad: your explicit consent (art. 9)."
+      ]
+    },
+    {
+      "h": "5. Who do we share it with?",
+      "p": [
+        "Admins of the club organizing an event you sign up for see your name, department and sign-up/check-in status in the attendee list. Your sponsorship application is sent only to the admins of the club you applied to.",
+        "Infrastructure: data is hosted on servers provided by Supabase Inc. located in the European Union (Ireland). This transfer is based on your explicit consent under KVKK art. 9.",
+        "AI note editing (optional, off by default): if you turn it on, your note text and session titles are sent to Anthropic PBC (USA) infrastructure for editing and summaries. Before sending, details such as your name, email address, phone number, IBAN and ID number are automatically removed from the text; your account details are not sent. If you choose to contribute to the organizer summary, your note is used together with the notes of at least 5 attendees to produce an anonymous summary; the organizer can never see your note. You can turn this feature off at any time in Profile › Settings.",
+        "Payment: when you buy a paid ticket, your first and last name, email and the amount are sent to the licensed payment institution iyzico (İyzi Ödeme ve Elektronik Para Hizmetleri A.Ş., Türkiye) to process the payment. Only iyzico processes your card details.",
+        "We don't sell your data or share it with third parties for advertising."
+      ]
+    },
+    {
+      "h": "6. How long do we keep it?",
+      "p": [
+        "We keep it for as long as your account is open. When you delete your account, your profile, memberships, event sign-ups and applications are permanently deleted. If a legal retention obligation arises, the relevant data is kept only for that period.",
+        "Payment records (amount, date, event name, transaction number) are kept even if you delete your account, as required by tax and commercial law; their link to your account is removed.",
+        "Technical error logs are automatically deleted after 30 days."
+      ]
+    },
+    {
+      "h": "7. Your rights (KVKK art. 11)",
+      "p": [
+        "You have the right to learn whether your data is processed and, if so, to request information about it; to learn the purpose of processing and whether it is used accordingly; to know the parties it is transferred to; to request correction if it is incomplete or inaccurate, and its deletion or destruction; to request that these actions be notified to the parties it was transferred to; to object to a result against you arising from automated analysis; and to claim compensation for damage caused by unlawful processing.",
+        "You can send your request to kvkk@icap.club; we reply within 30 days at the latest. You can also delete your account yourself in the app under Profile → Privacy (KVKK) → Delete my account, and get a copy of your data with Download my data on the same screen."
+      ]
+    }
+  ],
+  "consent_en": "Privacy Notice: I have read it and give my explicit consent to the processing of my data for event sign-up and check-in, and to its storage on servers in the EU."
 }

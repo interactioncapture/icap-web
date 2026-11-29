@@ -276,7 +276,12 @@
         S.reg = row ? { status: row.status, ticket_code: row.ticket_code } : null; S.busy = false; return refreshGoing();
       })
       .then(renderEvent)
-      .catch(function (e) { S.busy = false; S.err = trErr(e.message); renderEvent(); });
+      .catch(function (e) {
+        S.busy = false;
+        // Çevrimiçi ödeme açıkken ücretli bilet yalnızca uygulamadan alınır (kart sayfası uygulamadan açılır)
+        S.err = /ücretli/i.test(e.message || '') ? 'Bu etkinliğin biletini icap uygulamasından alabilirsin: etkinliği uygulamada aç ve "Öde ve katıl"a dokun.' : trErr(e.message);
+        renderEvent();
+      });
   }
 
   function refreshGoing() {
