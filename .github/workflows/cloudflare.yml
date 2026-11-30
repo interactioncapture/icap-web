@@ -1,0 +1,82 @@
+# icap web davet sitesi — Cloudflare Pages'e yayınlar.
+#
+# GitHub Pages'e yayınlayan pages.yml ile aynı tetikleyiciler ve aynı derleme:
+#  - Etkinlik açılınca/değişince Supabase "events" sinyali gönderir (repository_dispatch, migration 022) → hemen üretilir.
+#  - 6 saatte bir zamanlanmış üretim yedektir.
+# Geçiş sırasında ikisi birlikte çalışır (eski github.io adresi kırılmasın diye);
+# icapp.net doğrulandıktan sonra pages.yml silinir.
+#
+# Gereken gizli değerler (icap-web › Settings › Secrets and variables › Actions › Secrets):
+#   CLOUDFLARE_API_TOKEN  — "Cloudflare Pages: Edit" yetkili token
+#   CLOUDFLARE_ACCOUNT_ID — Cloudflare panelinin sağ alt köşesindeki hesap kimliği
+# Yoksa iş akışı uyarı verip hiçbir şey yapmadan biter.
+#
+# Alan adı: Variables › SITE_DOMAIN (ör. icapp.net). Tanımsızsa Cloudflare'in kendi
+# <proje>.pages.dev adresiyle üretilir — kurulumu alan adı bağlanmadan önce denemek için.
+name: Web davet sitesi (Cloudflare)
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [events]
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-pages
+  cancel-in-progress: true
+env:
+  PROJECT: icap-web
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Anahtarlar var mı
+        id: key
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$ACCOUNT" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID tanımlı değil; Cloudflare'e yayın atlandı."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.key.outputs.ok == 'true'
+        uses: actions/checkout@v5
+      - if: steps.key.outputs.ok == 'true'
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - if: steps.key.outputs.ok == 'true'
+        run: pip install "pillow>=11"
+      - name: Uygulamanın yazı tipi (Plus Jakarta Sans, OFL)
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          mkdir -p /tmp/pj && cd /tmp/pj && npm pack @expo-google-fonts/plus-jakarta-sans --silent >/dev/null && tar -xzf *.tgz
+          cp "$(find /tmp/pj -name 'PlusJakartaSans_800ExtraBold.ttf' | head -1)" "$GITHUB_WORKSPACE/fonts/PlusJakartaSans-ExtraBold.ttf"
+          cp "$(find /tmp/pj -name 'PlusJakartaSans_600SemiBold.ttf' | head -1)" "$GITHUB_WORKSPACE/fonts/PlusJakartaSans-SemiBold.ttf"
+      - name: Sayfaları üret
+        if: steps.key.outputs.ok == 'true'
+        env:
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
+        run: |
+          DOMAIN="${SITE_DOMAIN:-${PROJECT}.pages.dev}"
+          echo "Adres: https://${DOMAIN}"
+          # Cloudflare Pages'te özel alan adı panelden bağlanır; CNAME dosyası gerekmez.
+          python3 build.py --out dist --base "/" --site "https://${DOMAIN}"
+      - name: Cloudflare Pages'e gönder
+        if: steps.key.outputs.ok == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          # Proje yoksa ilk çalışmada kurulur (panelden elle oluşturmaya gerek kalmasın diye).
+          if ! npx --yes wrangler@4 pages project list 2>/dev/null | grep -q "\b${PROJECT}\b"; then
+            npx --yes wrangler@4 pages project create "${PROJECT}" --production-branch=main
+          fi
+          npx --yes wrangler@4 pages deploy dist --project-name="${PROJECT}" --branch=main --commit-dirty=true

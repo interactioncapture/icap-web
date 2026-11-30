@@ -11,7 +11,7 @@ Bütün iç adresler --base'den gelir: alan adına geçerken yalnızca --base / 
 
 Kullanım:
   python3 build.py --out dist --base /icap-web/ --site https://interactioncapture.github.io/icap-web
-  python3 build.py --out dist --base / --site https://icap.club --cname icap.club   # özel alan adı
+  python3 build.py --out dist --base / --site https://icapp.net --cname icapp.net   # özel alan adı
   python3 build.py --out dist --sample --site http://127.0.0.1:8090   # ağ olmadan örnek veriyle (yerel test)
 """
 import argparse, html, json, os, shutil, sys, urllib.request

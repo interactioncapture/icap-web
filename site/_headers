@@ -1,0 +1,17 @@
+# Cloudflare Pages önbellek kuralları (GitHub Pages bu dosyayı yok sayar).
+# Üniversite listesi her sayfada okunur ve nadiren değişir: bir kez indirilsin, bir gün kenarda dursun.
+# (Yazı tipleri Google Fonts'tan geliyor, bizden servis edilmiyor.)
+/unis.js
+  Cache-Control: public, max-age=86400
+/admin/unis.js
+  Cache-Control: public, max-age=86400
+# Etkinlik önizleme görselleri: WhatsApp/Instagram botları sık ister, içerik etkinlikle birlikte değişir.
+/og/*
+  Cache-Control: public, max-age=600
+# Yönetim ve hesap sayfaları arama motorlarına ve önbelleğe girmesin
+/admin/*
+  X-Robots-Tag: noindex
+  Cache-Control: no-store
+/hesap/*
+  X-Robots-Tag: noindex
+  Cache-Control: no-store
