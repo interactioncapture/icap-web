@@ -108,7 +108,7 @@
     'Üye ol': 'Join club', 'Üyesin': 'Member', 'Yöneticisin': 'You’re an admin', 'Kulüp üyeliğinden ayrılmak istiyor musun?': 'Leave this club?',
     'Hakkında': 'About', 'Program': 'Schedule', 'Harita': 'Map', 'Kulüp sayfası': 'Club page',
     // Keşfet
-    'Tümü': 'All', '{n} etkinlik': '{n} events', '{n} yaklaşan etkinlik': '{n} upcoming events', '{n} kulüp': '{n} clubs',
+    'Tümü': 'All', 'Hepsi': 'All', '{n} etkinlik': '{n} events', '{n} yaklaşan etkinlik': '{n} upcoming events', '{n} kulüp': '{n} clubs',
     'Öne çıkanlar': 'Featured', 'Bu filtrede etkinlik yok.': 'No events match these filters.', 'Tüm kampüsler': 'All campuses',
     '{d} etkinlikleri': 'Events on {d}', 'Aramaya uyan etkinlik yok.': 'No events match your search.',
     // Kulüp
@@ -140,6 +140,17 @@
   };
   var CAT_EN = { Teknoloji: 'Tech', 'Müzik': 'Music', Spor: 'Sports', Kariyer: 'Career', Sanat: 'Art', Sahne: 'Stage', 'Söyleşi': 'Talks', 'Gönüllülük': 'Volunteering', 'Doğa': 'Nature', Bilim: 'Science', Gezi: 'Trips', Oyun: 'Games', Maneviyat: 'Spirituality' };
   function catName(c) { return isEn() ? (CAT_EN[c] || c) : c; }
+  // Konu seçimi iki katlı: niyet fiili ve altında konu kareleri. Uygulamadaki src/data/topics.ts ile aynı (tests/topics.test.ts denetler)
+  var INTENTS = [
+    {k: 'learn', t: 'Öğren', cats: ['Teknoloji', 'Bilim', 'Söyleşi', 'Kariyer']},
+    {k: 'watch', t: 'Dinle, izle', cats: ['Müzik', 'Sahne', 'Sanat']},
+    {k: 'move', t: 'Hareket et', cats: ['Spor', 'Doğa', 'Gezi']},
+    {k: 'give', t: 'Katkı ver', cats: ['Gönüllülük']},
+    {k: 'play', t: 'Oyna', cats: ['Oyun']},
+    {k: 'calm', t: 'Sakinleş', cats: ['Maneviyat']}
+  ];
+  var INTENT_EN = { learn: 'Learn', watch: 'Listen and watch', move: 'Get moving', give: 'Give back', play: 'Play', calm: 'Unwind' };
+  function intentOf(cat) { for (var i = 0; i < INTENTS.length; i++) if (INTENTS[i].cats.indexOf(cat) >= 0) return INTENTS[i]; return null; }
   var DARK = { Spor: true };
   // Online platform adları (030; bağlantının kendisi yalnızca kaydı kesinleşene ayrı tablodan gelir)
   var PLAT = { zoom: 'Zoom', meet: 'Google Meet', teams: 'Microsoft Teams', youtube: 'YouTube', twitch: 'Twitch', discord: 'Discord', webex: 'Webex', other: 'Online' };
@@ -835,27 +846,63 @@
 
   // ------------------------------------------------------------------ Keşfet (ana sayfa)
   function pageHome() {
-    var H = { evs: null, clubs: [], campus: initialCampus(), cat: '', day: '', q: '' };
+    var H = { evs: null, clubs: [], campus: initialCampus(), intent: '', cat: '', day: '', q: '' };
     var sel = document.getElementById('campus'), qi = document.getElementById('q');
     fillCampusSelect(sel, [], H.campus);
     sel.onchange = function () { H.campus = sel.value; H.day = ''; saveCampus(H.campus); syncUrl(); render(); };
     var t; qi.oninput = function () { clearTimeout(t); t = setTimeout(function () { H.q = qi.value; render(); }, 120); };
-    bindAll('[data-cat]', function (e) { H.cat = e.currentTarget.getAttribute('data-cat'); render(); });
+    // Niyet ve konu düğmeleri her çizimde yenilenir: tıklama kapsayıcılarda yakalanır
+    document.getElementById('intents').onclick = function (e) {
+      var b = e.target.closest('[data-intent]'); if (!b) return;
+      var k = b.getAttribute('data-intent'); H.cat = ''; H.intent = (k && H.intent !== k) ? k : ''; render();
+      refocus('#intents [data-intent="' + k + '"]');
+    };
+    document.getElementById('topics').onclick = function (e) {
+      var b = e.target.closest('[data-cat]'); if (!b) return;
+      var c = b.getAttribute('data-cat'); H.cat = H.cat === c ? '' : c; render();
+      refocus('#topics [data-cat="' + c.replace(/"/g, '') + '"]');
+    };
+    // Düğmeler yeniden çizilince klavye odağı aynı düğmede kalsın
+    function refocus(sel) { var x = document.querySelector(sel); if (x) x.focus({ preventScroll: true }); }
     function syncUrl() { try { var u = new URL(location.href); if (H.campus) u.searchParams.set('u', H.campus); else u.searchParams.delete('u'); history.replaceState(null, '', u.href); } catch (e) { /* yok say */ } }
-    function base(skipDay) {
+    function base(skipDay, skipTopic) {
       var f = fold(H.q.trim());
       return (H.evs || []).filter(function (e) {
         if (H.campus && evUni(e) !== H.campus) return false;
-        if (H.cat && e.category !== H.cat) return false;
+        if (!skipTopic && H.cat && e.category !== H.cat) return false;
+        if (!skipTopic && !H.cat && H.intent && (intentOf(e.category) || {}).k !== H.intent) return false;
         if (!skipDay && H.day && dayKey(e.starts_at, DAY_TZ) !== H.day) return false;
         if (f && fold([e.title, e.place, (e.clubs || {}).name].join(' ')).indexOf(f) < 0) return false;
         return true;
       });
     }
+    // Niyet fiilleri (sayılarıyla) ve seçili niyetin konu kareleri; sayılar konu seçimi hariç diğer filtrelerle
+    function renderTopics() {
+      var n = {};
+      base(false, true).forEach(function (e) { n[e.category] = (n[e.category] || 0) + 1; });
+      var word = function (k, label, cnt) {
+        var on = H.intent === k;
+        return '<button type="button" class="intent" data-intent="' + k + '" aria-pressed="' + on + '">' + esc(label) +
+          (cnt ? '<sup>' + N(cnt) + '</sup>' : '') + '</button>';
+      };
+      document.getElementById('intents').innerHTML = word('', T('Hepsi'), 0) + INTENTS.map(function (i) {
+        return word(i.k, isEn() ? INTENT_EN[i.k] : i.t, i.cats.reduce(function (s, c) { return s + (n[c] || 0); }, 0));
+      }).join('');
+      var cur = null; INTENTS.forEach(function (i) { if (i.k === H.intent) cur = i; });
+      var tp = document.getElementById('topics');
+      if (!cur || cur.cats.length < 2) { tp.innerHTML = ''; tp.hidden = true; return; }
+      tp.hidden = false;
+      tp.innerHTML = cur.cats.map(function (c) {
+        var cnt = n[c] || 0, on = H.cat === c;
+        return '<button type="button" class="topic' + (cnt ? '' : ' zero') + '" data-cat="' + esc(c) + '" aria-pressed="' + on + '"' +
+          ' aria-label="' + esc(catName(c) + ', ' + T('{n} etkinlik', { n: N(cnt) })) + '">' +
+          '<span class="sq' + (DARK[c] ? ' dark' : '') + '" style="background:' + grad(c) + '">' + esc(catName(c)) + '</span>' +
+          (cnt ? '<span class="n">' + N(cnt) + '</span>' : '') + '</button>';
+      }).join('');
+    }
     function render() {
-      var cats = document.querySelectorAll('[data-cat]');
-      for (var i = 0; i < cats.length; i++) cats[i].setAttribute('aria-pressed', String(cats[i].getAttribute('data-cat') === H.cat));
       if (!H.evs) return;
+      renderTopics();
       var u = findUni(H.campus), nClubs = H.clubs.filter(function (c) { return !H.campus || uniId(c.university) === H.campus; }).length;
       var inCampus = H.evs.filter(function (e) { return !H.campus || evUni(e) === H.campus; });
       document.getElementById('sub').textContent = [u ? u[2] : T('Tüm kampüsler'), T('{n} yaklaşan etkinlik', { n: N(inCampus.length) }), T('{n} kulüp', { n: N(nClubs) })].join(' · ');
