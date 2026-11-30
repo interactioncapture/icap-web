@@ -435,12 +435,21 @@
   }
 
   // ------------------------------------------------------------------ Ana sayfa: yaklaşan etkinlikler
+  // ABD'deki ziyaretçi (saat dilimi America/*, Pacific/*) yalnızca ABD kampüslerinin etkinliklerini görür (uygulamayla aynı kural).
+  // Türkiye'de değişiklik yok. Denemek için: ?region=us | ?region=tr
+  var US_TZ = /^(America|Pacific)\//;
+  function visitorUS() {
+    var q = (location.search.match(/[?&]region=(us|tr)\b/) || [])[1];
+    if (q) return q === 'us';
+    try { return US_TZ.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); } catch (e) { return false; }
+  }
   function loadList() {
     var $list = document.getElementById('list'); if (!$list || !sb) return;
+    var us = visitorUS();
     // Uzun etkinlikler (bitiş saati olan) başlangıçtan günler sonra da sürebilir: son 14 gün çekilir, bitmemişler gösterilir
     sb.from('events').select('id,title,place,starts_at,ends_at,price,category,cover_url,tz,clubs(name,university)').gte('starts_at', new Date(Date.now() - 14 * 864e5).toISOString()).order('starts_at').limit(80)
       .then(function (r) {
-        var evs = (r.data || []).filter(function (e) { return e.clubs && !ended(e); }).slice(0, 40); // kulübü görünmeyen ve bitmiş etkinlikleri gösterme
+        var evs = (r.data || []).filter(function (e) { return e.clubs && !ended(e) && (!us || US_TZ.test(e.tz || '')); }).slice(0, 40); // kulübü görünmeyen, bitmiş ve (ABD'de) Türk kampüsü etkinliklerini gösterme
         if (!evs.length) { $list.innerHTML = '<div class="card center muted">' + esc(T('Şu an yaklaşan etkinlik yok.')) + '</div>'; return; }
         $list.innerHTML = evs.map(function (e) {
           var cu = cssUrl(e.cover_url);
