@@ -890,7 +890,7 @@
       }).join('');
       var cur = null; INTENTS.forEach(function (i) { if (i.k === H.intent) cur = i; });
       var tp = document.getElementById('topics');
-      if (!cur || cur.cats.length < 2) { tp.innerHTML = ''; tp.hidden = true; return; }
+      if (!cur) { tp.innerHTML = ''; tp.hidden = true; return; }
       tp.hidden = false;
       tp.innerHTML = cur.cats.map(function (c) {
         var cnt = n[c] || 0, on = H.cat === c;
