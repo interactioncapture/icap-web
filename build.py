@@ -604,7 +604,9 @@ def main():
         # Bitiş saati olan uzun etkinlikler (en fazla 14 gün) başladıktan sonra da güncel kalır
         since = (now - timedelta(days=14)).strftime('%Y-%m-%dT%H:%M:%SZ')
         events = fetch(f'events?select=id,title,place,starts_at,ends_at,price,capacity,category,about,approval_required,cover_url,kind,host_name,venue_type,tz,university,club_id,'
-                       f'clubs(id,slug,name,short,color,university)&starts_at=gte.{since}&order=starts_at&limit=500')
+                       # "!events_club_id_fkey": etkinliğin kendi kulübü. 035'teki ortak kulüp tablosu ikinci bir bağ
+                       # eklediği için bağ adı yazılmazsa sunucu sorguyu "birden çok seçenek" (300) diye reddeder.
+                       f'clubs!events_club_id_fkey(id,slug,name,short,color,university)&starts_at=gte.{since}&order=starts_at&limit=500')
         # Katılımcı sayıları yalnızca bu etkinlikler için (tüm görünüm 1000 satır sınırına takılıyordu)
         going = {r['event_id']: r['going'] for r in fetch_in('event_stats?select=event_id,going', 'event_id', [e['id'] for e in events])}
         # Kulübü görünmeyen (reddedilmiş) etkinliklerin sayfası üretilmez; buluşmalar açanın adıyla gösterilir

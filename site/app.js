@@ -462,7 +462,7 @@
   function skel(n, h) { var s = ''; for (var i = 0; i < n; i++) s += '<div class="skeleton" style="height:' + (h || 290) + 'px;border-radius:22px"></div>'; return s; }
 
   // Herkese açık veriler (bütün sayfalarda aynı biçim)
-  var EV_COLS = 'id,title,place,starts_at,ends_at,price,category,cover_url,tz,featured,university,kind,club_id,clubs(id,slug,name,short,color,university)';
+  var EV_COLS = 'id,title,place,starts_at,ends_at,price,category,cover_url,tz,featured,university,kind,club_id,clubs!events_club_id_fkey(id,slug,name,short,color,university)';
   function loadUpcoming() {
     // Uzun etkinlikler (bitiş saati olan) başlangıçtan günler sonra da sürebilir: son 14 gün çekilir, bitmemişler gösterilir
     return soft(sb.from('events').select(EV_COLS).gte('starts_at', new Date(Date.now() - 14 * 864e5).toISOString()).order('starts_at').limit(500), [])
@@ -801,7 +801,7 @@
   function loadEvent(id) {
     if (!sb) { $app.innerHTML = '<div class="err">' + esc(T('Sayfa yüklenemedi. Bağlantını kontrol edip yenile.')) + '</div>'; return; }
     Promise.all([
-      sb.from('events').select('id,title,place,starts_at,price,capacity,category,about,approval_required,cover_url,off_campus,has_food,online,permit_status,lat,lng,university,clubs(id,slug,name,short,color,university,official,kind,about),kind,host_name,venue_type,tz,ends_at,online_platform').eq('id', id).maybeSingle(),
+      sb.from('events').select('id,title,place,starts_at,price,capacity,category,about,approval_required,cover_url,off_campus,has_food,online,permit_status,lat,lng,university,clubs!events_club_id_fkey(id,slug,name,short,color,university,official,kind,about),kind,host_name,venue_type,tz,ends_at,online_platform').eq('id', id).maybeSingle(),
       sb.from('event_stats').select('going').eq('event_id', id).maybeSingle(),
       sessionP,
     ]).then(function (r) {

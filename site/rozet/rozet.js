@@ -85,7 +85,7 @@
       if (m.error) throw m.error;
       S.platform = !!(res[1] && res[1].data);
       var ids = (m.data || []).map(function (x) { return x.club_id; });
-      var qy = sb.from('events').select('id,title,starts_at,place,tz,club_id,kind,host_id,host_name,badge,clubs(name,short,color)')
+      var qy = sb.from('events').select('id,title,starts_at,place,tz,club_id,kind,host_id,host_name,badge,clubs!events_club_id_fkey(name,short,color)')
         .gte('starts_at', new Date(Date.now() - 7 * 864e5).toISOString()).order('starts_at').limit(S.platform ? 300 : 100);
       if (!S.platform) qy = qy.or('host_id.eq.' + S.uid + (ids.length ? ',club_id.in.(' + ids.join(',') + ')' : ''));
       return qy;
