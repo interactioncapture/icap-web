@@ -89,6 +89,14 @@
     'Katılmak için icap uygulamasında <b>Bildirimler → Davet kodun mu var?</b> kısmına bu kodu gir:': 'To join, enter this code in the icap app under <b>Notifications → Got an invite code?</b>:',
     // Üst bar, hesap
     'Hesabım': 'My account', 'Kapat': 'Close', 'Çıkış yap': 'Log out', 'Hesabını sil': 'Delete your account',
+    'Biletlerim': 'My tickets', 'Bilet hazır': 'Ticket ready', 'Giriş yapıldı': 'Checked in', 'Onay bekleniyor': 'Awaiting approval', 'Bekleme listesinde': 'On the waitlist',
+    'Biletlerini görmek için giriş yap': 'Log in to see your tickets',
+    'Uygulamadan ya da siteden aldığın bütün biletler burada; aynı hesapla giriş yap.': 'Every ticket you got in the app or on the site is here; log in with the same account.',
+    'Henüz biletin yok': 'No tickets yet', 'Bir etkinliğe katıldığında QR biletin burada görünür.': 'When you join an event, your QR ticket shows up here.',
+    'Etkinlik keşfet': 'Discover events', 'Vazgeç': 'Keep it', 'İptal et': 'Cancel', 'Geçmiş biletler ({n})': 'Past tickets ({n})', 'Etkinliğe git': 'Open event', 'Kaydımı iptal et': 'Cancel my sign-up',
+    'Kaydın iptal edilsin mi? Yerin başkasına açılır.': 'Cancel your sign-up? Your spot opens up for someone else.',
+    'Kapıda okutuldu · içeridesin': 'Scanned at the door · you’re in', 'Biletler yüklenemedi. Bağlantını kontrol edip sayfayı yenile.': 'Couldn’t load tickets. Check your connection and refresh.',
+    'Kapıda bu QR kodu göster. Ekran parlaklığını artırırsan daha hızlı okunur.': 'Show this QR code at the door. Turning up screen brightness makes it scan faster.',
     'Bu tarayıcıda icap hesabınla giriş yaptın.': 'You’re logged in to your icap account in this browser.',
     'Giriş yap, üye ol': 'Log in to join the club', 'Hesap aç, üye ol': 'Create an account to join the club', 'Hesap aç ve üye ol': 'Create account & join club', 'Giriş yap ve üye ol': 'Log in & join club',
     'Kulübe üye olmak için icap hesabınla giriş yap ya da hesap aç.': 'Log in with your icap account or create one to join the club.',
@@ -267,7 +275,7 @@
   function hydrateHeader() {
     var b = document.getElementById('acct'); if (!b) return;
     sessionP.then(function () {
-      if (SESSION) { b.removeAttribute('data-en'); b.removeAttribute('data-tr'); b.textContent = T('Hesabım'); }
+      if (SESSION) { b.removeAttribute('data-en'); b.removeAttribute('data-tr'); b.textContent = T('Hesabım'); var tx = document.getElementById('tix'); if (tx) tx.hidden = false; }
       b.onclick = function () { if (SESSION) openAccount(); else openAuth({ onAuthed: function () { location.reload(); } }); };
     });
   }
@@ -396,6 +404,7 @@
     d.innerHTML = '<button type="button" class="x" id="dlgx" aria-label="' + esc(T('Kapat')) + '">' + ICON.x + '</button>' +
       '<div class="card form"><h2 id="form-t">' + esc(m.full_name || T('Hesabım')) + '</h2><p class="sub">' + esc(u.email || '') + '</p>' +
       '<p class="sub">' + esc(T('Bu tarayıcıda icap hesabınla giriş yaptın.')) + '</p>' +
+      '<a class="btn" style="text-decoration:none;margin-bottom:10px" href="' + ROOT + 'biletler/">' + esc(T('Biletlerim')) + '</a>' +
       '<button type="button" class="btn ink" id="logout">' + esc(T('Çıkış yap')) + '</button>' +
       '<p class="note"><a href="' + ROOT + (isEn() ? 'en/delete-account/' : 'hesap-sil/') + '">' + esc(T('Hesabını sil')) + '</a></p></div>';
     document.getElementById('dlgx').onclick = function () { d.close(); };
@@ -1065,7 +1074,89 @@
     if ((m = rel.match(/^u\/([^/]+)\/?$/))) return ['campus', decodeURIComponent(m[1])];
     if (/^u\/?$/.test(rel)) return ['campuses'];
     if (/^d\/?$/.test(rel)) return ['invite'];
+    if (/^biletler\/?$/.test(rel)) return ['tickets'];
     return ['home'];
+  }
+
+  // ------------------------------------------------------------------ Biletlerim
+  // Uygulamayla aynı veritabanı: biletin kodu da QR'ı da aynı; uygulamadaki kapı tarayıcısı bunu okutur.
+  // Kapıda okutulunca (registrations güncellenir) bu sayfa canlı olarak "Giriş yapıldı"ya döner.
+  function pageTickets() {
+    var $list = document.getElementById('list'); if (!$list) return;
+    var TK = { rows: null, err: null, ask: null, busy: null };
+    var COLS = 'id,status,ticket_code,event_id,events(id,title,place,starts_at,ends_at,tz,category,cover_url,online,clubs!events_club_id_fkey(name),host_name,kind)';
+    function load() {
+      return sb.from('registrations').select(COLS).eq('user_id', SESSION.user.id).neq('status', 'cancelled').then(function (r) {
+        if (r.error) throw r.error;
+        TK.rows = (r.data || []).filter(function (x) { return x.events; }); TK.err = null; render();
+      }).catch(function () { TK.err = T('Biletler yüklenemedi. Bağlantını kontrol edip sayfayı yenile.'); render(); });
+    }
+    function card(x) {
+      var ev = x.events, ok = x.status === 'approved' || x.status === 'checked_in', inside = x.status === 'checked_in';
+      var label = { approved: ['Bilet hazır', 'green'], checked_in: ['Giriş yapıldı', 'green'], pending: ['Onay bekleniyor', 'orange'], waitlist: ['Bekleme listesinde', 'pink'] }[x.status] || ['', ''];
+      var host = (ev.clubs && ev.clubs.name) || ev.host_name || '';
+      var body = ok
+        ? (inside ? '<div class="in-ok" role="status">✓ ' + esc(T('Kapıda okutuldu · içeridesin')) + '</div>' : '') +
+          '<div class="qr" data-qr="' + esc(x.ticket_code) + '" role="img" aria-label="QR ' + esc(x.ticket_code) + '"></div><div class="code">' + esc(x.ticket_code) + '</div>'
+        : '<div class="wait">' + esc(x.status === 'pending'
+          ? T('Kulüp kaydını onayladığında QR biletin burada görünecek. Bu sayfayı kaydet ya da sonra tekrar aç.')
+          : T('Etkinlik dolu; bekleme listesindesin. Yer açılırsa biletin burada görünecek.')) + '</div>';
+      var asking = TK.ask === x.id;
+      var acts = '<div class="acts"><a href="' + ROOT + 'e/' + esc(ev.id) + '/">' + esc(T('Etkinliğe git')) + '</a>' +
+        (!inside ? (asking
+          ? '<span style="display:flex;gap:16px"><button type="button" data-no="' + esc(x.id) + '">' + esc(T('Vazgeç')) + '</button><button type="button" class="danger" data-yes="' + esc(x.id) + '"' + (TK.busy ? ' disabled' : '') + '>' + esc(T('İptal et')) + '</button></span>'
+          : '<button type="button" class="danger" data-ask="' + esc(x.id) + '">' + esc(T('Kaydımı iptal et')) + '</button>') : '') + '</div>' +
+        (asking ? '<p class="note" style="padding:0 18px 14px;margin:0">' + esc(T('Kaydın iptal edilsin mi? Yerin başkasına açılır.')) + '</p>' : '');
+      return '<article class="ticket' + (inside ? ' in' : '') + '"><div class="head" style="background:' + grad(ev.category) + (DARK[ev.category] ? ';color:#15111F' : '') + '">' +
+        '<small>' + esc(T('İCAP BİLETİ')) + (host ? ' · ' + esc(host) : '') + '</small><b>' + esc(ev.title) + '</b></div>' + body +
+        '<div class="foot"><span>' + esc(fmtDate(ev.starts_at, ev.tz)) + ' · ' + esc(fmtTime(ev.starts_at, ev.tz)) + (ev.place ? ' · ' + esc(ev.place) : '') + '</span><span class="chip ' + label[1] + '">' + esc(label[0] ? T(label[0]) : '') + '</span></div>' + acts + '</article>';
+    }
+    function render() {
+      if (TK.err) { $list.innerHTML = '<div class="card center muted" role="alert">' + esc(TK.err) + '</div>'; return; }
+      if (!TK.rows) return;
+      var up = TK.rows.filter(function (x) { return !ended(x.events); }).sort(function (a, b) { return a.events.starts_at.localeCompare(b.events.starts_at); });
+      var past = TK.rows.filter(function (x) { return ended(x.events); }).sort(function (a, b) { return b.events.starts_at.localeCompare(a.events.starts_at); });
+      if (!up.length && !past.length) {
+        $list.innerHTML = '<div class="card center" style="padding:32px"><h2 style="margin:0 0 6px">' + esc(T('Henüz biletin yok')) + '</h2><p class="muted">' + esc(T('Bir etkinliğe katıldığında QR biletin burada görünür.')) + '</p>' +
+          '<a class="btn" style="text-decoration:none;max-width:280px;margin:12px auto 0" href="' + ROOT + '">' + esc(T('Etkinlik keşfet')) + '</a></div>';
+        return;
+      }
+      $list.innerHTML = (up.length ? '<div class="tickets">' + up.map(card).join('') + '</div><p class="note">' + esc(T('Kapıda bu QR kodu göster. Ekran parlaklığını artırırsan daha hızlı okunur.')) + '</p>' : '') +
+        (past.length ? '<details class="past"' + (up.length ? '' : ' open') + '><summary>' + esc(T('Geçmiş biletler ({n})', { n: past.length })) + '</summary><ul>' +
+          past.map(function (x) { return '<li><a href="' + ROOT + 'e/' + esc(x.events.id) + '/"><span>' + esc(x.events.title) + '</span><small>' + esc(fmtDate(x.events.starts_at, x.events.tz)) + ' · ' + esc(T({ checked_in: 'Giriş yapıldı', approved: 'Bilet hazır', pending: 'Onay bekleniyor', waitlist: 'Bekleme listesinde' }[x.status] || '')) + '</small></a></li>'; }).join('') + '</ul></details>' : '');
+      var qs = $list.querySelectorAll('[data-qr]');
+      for (var i = 0; i < qs.length; i++) if (window.qrcode) { var q = window.qrcode(0, 'M'); q.addData(qs[i].getAttribute('data-qr')); q.make(); qs[i].innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
+      $list.querySelectorAll('[data-ask]').forEach(function (b) { b.onclick = function () { TK.ask = b.getAttribute('data-ask'); render(); }; });
+      $list.querySelectorAll('[data-no]').forEach(function (b) { b.onclick = function () { TK.ask = null; render(); }; });
+      $list.querySelectorAll('[data-yes]').forEach(function (b) { b.onclick = function () { cancel(b.getAttribute('data-yes')); }; });
+    }
+    // Uygulamadaki "Kaydımı iptal et" ile aynı: durum cancelled olur, yer bekleme listesine açılır (sunucu, 033)
+    function cancel(id) {
+      if (TK.busy) return;
+      TK.busy = id; render();
+      sb.from('registrations').update({ status: 'cancelled' }).eq('id', id).eq('user_id', SESSION.user.id).then(function (r) {
+        TK.busy = null; TK.ask = null;
+        if (r.error) { TK.err = trErr(r.error.message); render(); return; }
+        TK.rows = TK.rows.filter(function (x) { return x.id !== id; }); render();
+      });
+    }
+    sessionP.then(function () {
+      if (!SESSION || !sb) {
+        $list.innerHTML = '<div class="card center" style="padding:32px"><h2 style="margin:0 0 6px">' + esc(T('Biletlerini görmek için giriş yap')) + '</h2><p class="muted">' + esc(T('Uygulamadan ya da siteden aldığın bütün biletler burada; aynı hesapla giriş yap.')) + '</p>' +
+          '<button type="button" class="btn" id="tklogin" style="max-width:280px;margin:12px auto 0">' + esc(T('Giriş yap')) + '</button></div>';
+        var b = document.getElementById('tklogin'); if (b) b.onclick = function () { openAuth({ onAuthed: function () { location.reload(); } }); };
+        return;
+      }
+      load();
+      // Canlı: kapıda okutulunca, kulüp onaylayınca ya da bekleme listesinden yer açılınca bilet anında güncellenir
+      try {
+        sb.channel('my-tickets-' + SESSION.user.id)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'registrations', filter: 'user_id=eq.' + SESSION.user.id }, function () { load(); })
+          .subscribe();
+      } catch (e) { /* canlı güncelleme yoksa sayfa yenilenince güncellenir */ }
+      // Sekmeye dönünce tazele (telefon kilitlenip açıldığında)
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') load(); });
+    });
   }
   hydrateHeader();
   var R = route(), page = CFG.page || R[0];
@@ -1074,6 +1165,7 @@
   if (!$app) return;
   if (page === 'event' && R[1]) loadEvent(R[1]);
   else if (page === 'invite') pageInvite(invite);
+  else if (page === 'tickets') pageTickets();
   else if (page === 'club') pageClub(R[1] || (CFG.club || {}).slug);
   else if (page === 'campus') pageCampus(CFG.uni || R[1]);
   else if (page === 'clubs' && document.getElementById('list')) pageClubs();

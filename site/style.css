@@ -84,6 +84,21 @@ h1.title{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.25;m
 .ticket .code{text-align:center;font-weight:800;letter-spacing:.08em;font-size:15px}
 .ticket .foot{border-top:2px dashed var(--border);padding:14px 18px;display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
 .ticket .wait{padding:26px 18px;text-align:center;color:var(--muted)}
+/* Biletlerim: kapıda okutulacak büyük QR; girişte yeşil onay */
+.tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;align-items:start}
+.tickets .ticket .qr svg{width:240px;height:240px}
+.ticket.in{border-color:#16A34A}
+.tickets .ticket .foot{gap:10px}
+.tickets .ticket .foot .chip{white-space:nowrap;flex:none}
+.ticket .in-ok{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;background:#DCFCE7;color:#15803D;font-weight:800}
+.ticket .acts{display:flex;justify-content:space-between;gap:10px;padding:0 18px 16px}
+.ticket .acts a,.ticket .acts button{min-height:44px;display:inline-flex;align-items:center;font-weight:800;font-size:14px;color:var(--violet-text);background:none;border:0;padding:0;text-decoration:none;cursor:pointer}
+.ticket .acts .danger{color:var(--pink-text)}
+.past{margin-top:28px}
+.past summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.past ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.past li a{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;background:#fff;border:1.5px solid var(--border-soft);border-radius:var(--r-md);text-decoration:none;color:var(--ink)}
+.past li small{color:var(--muted)}
 .note{font-size:13px;color:var(--muted);text-align:center;margin-top:12px}
 
 .list{display:grid;gap:10px}
@@ -169,10 +184,13 @@ footer a{color:var(--muted);font-weight:700}
 .lang-slot .lang span.on{color:var(--ink);font-weight:800}
 .acct{min-height:52px;padding:0 24px;border-radius:var(--r-md);background:#fff;border:1.5px solid var(--border);font-weight:800;font-size:16px;color:var(--ink)}
 .acct:hover{border-color:var(--violet)}
+.tix{display:inline-flex;align-items:center;gap:6px;min-height:52px;padding:0 18px;border-radius:var(--r-md);background:var(--violet);color:#fff;font-weight:800;font-size:16px;text-decoration:none}
+.tix[hidden]{display:none}
+.tix:hover{background:#6D28D9}
 @media (max-width:767px){
   .hdr-in{flex-wrap:wrap;gap:8px 12px;padding-top:12px;padding-bottom:8px}
   .nav{order:3;width:100%;overflow-x:auto;margin:0 -12px}
-  .acct{min-height:44px;padding:0 14px;font-size:14px}
+  .acct,.tix{min-height:44px;padding:0 14px;font-size:14px}
   .logo{font-size:24px}
 }
 

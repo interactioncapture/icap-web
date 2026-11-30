@@ -312,7 +312,9 @@ def HEADER(base, active=''):
         return f'<a href="{base}{href}"{cur}{EN(en)}>{tr}</a>'
     return (f'<header class="hdr"><div class="hdr-in"><a class="logo" href="{base}" aria-label="icap">{WORDMARK}</a>'
             f'<nav class="nav" aria-label="Menü" data-en-aria-label="Menu">{nav("", "home", "Keşfet", "Discover")}{nav("k/", "clubs", "Kulüpler", "Clubs")}{nav("u/", "campus", "Kampüsler", "Campuses")}</nav>'
-            f'<span class="lang-slot"></span><button type="button" class="acct" id="acct"{EN("Log in")}>Giriş yap</button></div></header>')
+            # Biletlerim bağlantısı yalnızca girişliyken görünür (app.js hidden'ı kaldırır)
+            f'<span class="lang-slot"></span><a class="tix" id="tix" href="{base}biletler/" hidden{" aria-current=\"page\"" if active == "tickets" else ""}{EN("My tickets")}>Biletlerim</a>'
+            f'<button type="button" class="acct" id="acct"{EN("Log in")}>Giriş yap</button></div></header>')
 
 
 def FOOTER(base):
@@ -454,6 +456,17 @@ def campuses_index(campuses, nclubs, base, site, consent, sample=False):
             f'<p class="muted"{EN("Campuses with at least one club on icap.")}>icap’te kulübü olan kampüsler.</p></div></div><div class="grid4 tiles" id="list">{tiles}</div></main>')
     return shell('Kampüsler · icap', 'icap’te kulübü olan kampüsler.', base, f'{site}/u/', f'{site}/og/site.png', body,
                  {'root': base, 'page': 'campuses'}, consent, active='campus', title_en='Campuses · icap', sample=sample)
+
+
+def tickets_page(base, site, consent, sample=False):
+    # Biletlerim: girişli kişinin bütün biletleri (uygulamadan ya da siteden alınmış; aynı veritabanı, aynı QR kodu).
+    # Kişiye özel olduğu için arama motorlarına kapalı (noindex) ve site haritasında yok.
+    body = (f'<main id="app" class="site page"><div class="dhead"><div><h1 class="h1"{EN("My tickets")}>Biletlerim</h1>'
+            f'<p class="muted" id="sub"{EN("Show the QR code at the door. It updates live when it is scanned.")}>Kapıda QR kodunu göster. Okutulunca burada anında güncellenir.</p></div></div>'
+            f'<div id="list"><div class="skeleton" style="height:320px"></div></div></main>')
+    return shell('Biletlerim · icap', 'icap biletlerin ve QR kodların.', base, f'{site}/biletler/', f'{site}/og/site.png', body,
+                 {'root': base, 'page': 'tickets'}, consent, active='tickets', extra='<meta name="robots" content="noindex">',
+                 title_en='My tickets · icap', sample=sample)
 
 
 def notfound_page(base, consent, page='', url='', image='', sample=False):
@@ -645,6 +658,8 @@ def main():
     open(os.path.join(out, '404.html'), 'w', encoding='utf-8').write(notfound_page(base, consent, sample=sm))
     # Davet linki /d/?k=KOD: gerçek sayfa (önizleme botları 404 yerine 200 alır); davet mantığı app.js'de
     page('d', notfound_page(base, consent, 'invite', f'{site}/d/' if site else '', f'{site}/og/site.png' if site else '', sm))
+    # Biletlerim (/biletler/): uygulamayla aynı biletler ve QR kodları; girişli kişiye özel
+    page('biletler', tickets_page(base, site, consent, sm))
     # Kulüp sayfaları (/k/<kısa-ad>/), kulüp listesi (/k/), kampüs sayfaları (/u/<kimlik>/) ve listesi (/u/)
     for c in clubs:
         page(f'k/{c["slug"]}', club_page(c, campuses.get(c['_uni']), base, site, consent, members.get(c['id'], 0), sm))
