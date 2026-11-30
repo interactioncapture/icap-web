@@ -2,12 +2,12 @@
   "_not": "Web'deki /kosullar/ ve /hesap-sil/ sayfalarının metni. Yayından önce bir hukukçuya kontrol ettirilmeli; şirketleşince taraf bilgisi güncellenmeli.",
   "kosullar": {
     "title": "Kullanım Koşulları",
-    "updated": "29 Kasım 2026",
-    "version": "1.0",
+    "updated": "30 Kasım 2026",
+    "version": "1.1",
     "intro": "icap'i kullanarak bu koşulları kabul etmiş olursun. Kısaca: kampüs etkinliklerini dürüstçe paylaş, başkalarına saygılı ol, biletini başkasına satma.",
     "sections": [
       { "h": "1. Taraflar ve hizmet", "p": [
-        "icap (kurucu: Ali Kahraman), üniversite öğrencilerinin kulüp ve kampüs etkinliklerini keşfetmesi, etkinliklere kaydolması, QR biletle giriş yapması ve kulüplerin etkinlik düzenlemesi için bir platform sunar.",
+        "icap, üniversite öğrencilerinin kulüp ve kampüs etkinliklerini keşfetmesi, etkinliklere kaydolması, QR biletle giriş yapması ve kulüplerin etkinlik düzenlemesi için bir platform sunar.",
         "icap bir aracı platformdur: etkinlikleri kulüpler ve kullanıcılar düzenler. Etkinliğin içeriğinden, yapılıp yapılmamasından ve güvenliğinden düzenleyen kulüp ya da kişi sorumludur."
       ]},
       { "h": "2. Hesap", "p": [
@@ -74,7 +74,7 @@
     "intro": "By using icap, you agree to these terms. In short: share campus events honestly, respect others, and don't sell your ticket to anyone else.",
     "sections": [
       { "h": "1. Parties and service", "p": [
-        "icap (founder: Ali Kahraman) provides a platform for university students to discover club and campus events, sign up for events and check in with a QR ticket, and for clubs to organize events.",
+        "icap provides a platform for university students to discover club and campus events, sign up for events and check in with a QR ticket, and for clubs to organize events.",
         "icap is an intermediary platform: events are organized by clubs and users. The organizing club or person is responsible for an event's content, for whether it takes place, and for its safety."
       ]},
       { "h": "2. Account", "p": [
