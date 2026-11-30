@@ -508,6 +508,8 @@
     sel.innerHTML = '<option value="">' + esc(T('Tüm kampüsler')) + '</option>' + list.map(function (x) {
       return '<option value="' + esc(x[0]) + '"' + (x[0] === current ? ' selected' : '') + '>' + esc(x[1]) + '</option>';
     }).join('');
+    // Seçilecek kampüs yoksa (ör. ABD'den bakan biri, henüz ABD kampüsü yok) yalnızca "Tüm kampüsler"li boş bir kutu kalmasın
+    var box = sel.closest('.picker'); if (box) box.hidden = !list.length;
   }
 
   // ------------------------------------------------------------------ Etkinlik sayfası

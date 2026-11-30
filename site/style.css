@@ -173,6 +173,7 @@ footer a{color:var(--muted);font-weight:700}
 .hdr-in{max-width:1280px;margin:0 auto;padding:20px var(--pad);display:flex;align-items:center;gap:28px}
 .logo{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--violet);font-size:26px}
 .logo .wm{font-weight:800;letter-spacing:-.03em}
+.logo img{display:block;width:48px;height:48px;border-radius:14px;box-shadow:0 6px 16px rgba(124,58,237,.22)}
 .nav{display:flex;gap:4px}
 .nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;text-decoration:none;font-weight:600;color:var(--muted);font-size:15px}
 .nav a:hover{color:var(--ink)}
@@ -192,6 +193,7 @@ footer a{color:var(--muted);font-weight:700}
   .nav{order:3;width:100%;overflow-x:auto;margin:0 -12px}
   .acct,.tix{min-height:44px;padding:0 14px;font-size:14px}
   .logo{font-size:24px}
+  .logo img{width:42px;height:42px;border-radius:12px}
 }
 
 /* Alt bölüm */
@@ -255,8 +257,10 @@ a.pill:hover{border-color:var(--violet)}
 .dhead .muted{margin-top:6px;font-weight:500}
 .picker{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 16px;border-radius:var(--r-md);background:#fff;border:1.5px solid var(--border);flex:none}
 .picker span{font-size:13px;color:var(--faint);font-weight:600}
-.picker select{border:0;background:none;font:inherit;font-weight:800;font-size:16px;color:var(--ink);max-width:220px;min-height:44px;cursor:pointer}
-.picker:focus-within{border-color:var(--violet)}
+.picker select{border:0;background:none;font:inherit;font-weight:800;font-size:16px;color:var(--ink);max-width:220px;min-height:44px;cursor:pointer;outline:none}
+.picker select option{font-weight:600;color:var(--ink);background:#fff}
+.picker:focus-within{border-color:var(--violet);box-shadow:0 0 0 3px rgba(124,58,237,.18)}
+.picker[hidden]{display:none}
 .search{display:flex;align-items:center;min-height:52px;border-radius:var(--r-md);background:#fff;border:1.5px solid var(--border);padding:0 18px;margin-bottom:20px}
 .search:focus-within{border-color:var(--violet)}
 .search input{flex:1;border:0;outline:0;background:none;font-size:16px;font-weight:600;color:var(--ink);min-height:48px;min-width:0}

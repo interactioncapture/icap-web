@@ -310,7 +310,8 @@ def HEADER(base, active=''):
     def nav(href, key, tr, en):
         cur = ' aria-current="page"' if key == active else ''
         return f'<a href="{base}{href}"{cur}{EN(en)}>{tr}</a>'
-    return (f'<header class="hdr"><div class="hdr-in"><a class="logo" href="{base}" aria-label="icap">{WORDMARK}</a>'
+    # Logo: uygulamanın simgesi (degrade zemin, beyaz icap, lime iğne) — uygulamadakiyle birebir aynı
+    return (f'<header class="hdr"><div class="hdr-in"><a class="logo" href="{base}" aria-label="icap"><img src="{base}icon.png" alt="icap" width="48" height="48"></a>'
             f'<nav class="nav" aria-label="Menü" data-en-aria-label="Menu">{nav("", "home", "Keşfet", "Discover")}{nav("k/", "clubs", "Kulüpler", "Clubs")}{nav("u/", "campus", "Kampüsler", "Campuses")}</nav>'
             # Biletlerim bağlantısı yalnızca girişliyken görünür (app.js hidden'ı kaldırır)
             f'<span class="lang-slot"></span><a class="tix" id="tix" href="{base}biletler/" hidden{" aria-current=\"page\"" if active == "tickets" else ""}{EN("My tickets")}>Biletlerim</a>'
