@@ -29,7 +29,8 @@
   }
 
   function toggle() {
-    var top = document.querySelector('.top');
+    // Yeni üst bar (.hdr) düğme için yer ayırır (.lang-slot); eski sayfalarda .top'un sonuna eklenir
+    var top = document.querySelector('.lang-slot') || document.querySelector('.top');
     if (!top) return;
     var b = top.querySelector('button.lang');
     if (!b) {
@@ -48,6 +49,10 @@
     for (i = 0; i < a.length; i++) swap(a[i]);
     var h = document.querySelectorAll('[data-en-href]');
     for (i = 0; i < h.length; i++) swap(h[i], 'href');
+    var p = document.querySelectorAll('[data-en-placeholder]');
+    for (i = 0; i < p.length; i++) swap(p[i], 'placeholder');
+    var al = document.querySelectorAll('[data-en-aria-label]');
+    for (i = 0; i < al.length; i++) swap(al[i], 'aria-label');
     toggle();
   };
 

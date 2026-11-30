@@ -6,9 +6,13 @@ olan bir sayfa ve 1200x630 kapak görseli üretir. Henüz üretilmemiş yeni etk
 tarayıcıda yüklenir, yani link anında çalışır; önizleme kartı bir sonraki üretimde gelir (Supabase sinyaliyle
 birkaç dakika, sinyal yoksa saatlik üretimde).
 
+Kulüp (/k/<kısa-ad>/) ve kampüs (/u/<kimlik>/) sayfaları, site haritası, robots.txt ve davet sayfası (/d/) da üretilir.
+Bütün iç adresler --base'den gelir: alan adına geçerken yalnızca --base / --site --cname değişir.
+
 Kullanım:
   python3 build.py --out dist --base /icap-web/ --site https://interactioncapture.github.io/icap-web
-  python3 build.py --out dist --sample        # ağ olmadan örnek veriyle (yerel test)
+  python3 build.py --out dist --base / --site https://icap.club --cname icap.club   # özel alan adı
+  python3 build.py --out dist --sample --site http://127.0.0.1:8090   # ağ olmadan örnek veriyle (yerel test)
 """
 import argparse, html, json, os, shutil, sys, urllib.request
 from datetime import datetime, timedelta, timezone
@@ -33,15 +37,58 @@ def fetch(path):
 
 
 def sample():
-    now = datetime.now(TR)
-    mk = lambda i, t, cat, club, short, col, place, price, cap: {
-        'id': f'00000000-0000-4000-8000-00000000000{i}', 'title': t, 'category': cat, 'place': place, 'price': price, 'capacity': cap,
-        'starts_at': (now + timedelta(days=i * 3, hours=2)).isoformat(), 'about': 'Örnek açıklama: takımını kur ya da yerinde bul. Yemek ve mentorluk kulüpten.',
-        'approval_required': i == 2, 'clubs': {'name': club, 'short': short, 'color': col}}
-    evs = [mk(1, 'Yapay Zekâ Hackathonu 2026', 'Teknoloji', 'ODTÜ Yapay Zekâ Kulübü', 'YZ', '#C6F432', 'Mühendislik Fakültesi, B Amfi', 0, 186),
-           mk(2, 'Bahar Konseri: Kampüs Sahnesi', 'Müzik', 'ODTÜ Müzik Kulübü', 'MK', '#FF3D8B', 'Vişnelik Amfi', 150, 300),
-           mk(3, 'Pazar Sabahı 5K Koşusu', 'Spor', 'Koşu Topluluğu', 'KT', '#22D3EE', 'Eymir Gölü', 0, 120)]
-    return evs, {evs[0]['id']: 128, evs[1]['id']: 2}
+    """Ağ olmadan örnek veri: kulüpler, bir kampüs (ODTÜ) ve haftaya yayılmış etkinlikler.
+    Dönüş: (etkinlikler, katılımcı sayıları, kulüpler, kulüp üye sayıları, tarayıcıdaki örnek veri katmanı için ek tablolar)"""
+    now = datetime.now(TR).replace(minute=0, second=0, microsecond=0)
+    cid = lambda n: f'00000000-0000-4000-9000-0000000000{n:02d}'
+    clubs = [
+        {'id': cid(1), 'slug': 'yz', 'name': 'ODTÜ Yapay Zekâ Kulübü', 'short': 'YZ', 'color': '#C6F432', 'about': 'Haftalık atölyeler, hackathonlar ve sektör buluşmaları',
+         'university': 'ODTÜ', 'official': True, 'verified': True, 'kind': 'club', 'instagram': 'odtuyz', 'linkedin': 'https://www.linkedin.com/company/odtuyz', 'website': 'https://example.org/yz'},
+        {'id': cid(2), 'slug': 'muzik', 'name': 'ODTÜ Müzik Kulübü', 'short': 'MK', 'color': '#FF3D8B', 'about': 'Konserler, jam geceleri ve atölyeler', 'university': 'ODTÜ', 'official': True, 'verified': True, 'kind': 'club'},
+        {'id': cid(3), 'slug': 'girisim', 'name': 'Girişimcilik Kulübü', 'short': 'GK', 'color': '#FF8A00', 'about': 'Kurucu söyleşileri ve fikir maratonları', 'university': 'orta-dogu-teknik', 'official': False, 'verified': True, 'kind': 'club'},
+        {'id': cid(4), 'slug': 'sinema', 'name': 'Sinema Topluluğu', 'short': 'ST', 'color': '#7C3AED', 'about': 'Açık hava gösterimleri ve film tartışmaları', 'university': 'ODTÜ', 'official': False, 'verified': False, 'kind': 'club'},
+        {'id': cid(5), 'slug': 'doga', 'name': 'Doğa Kulübü', 'short': 'DK', 'color': '#16A34A', 'about': 'Yürüyüşler, ağaç dikimi ve kamp', 'university': 'ODTÜ', 'official': True, 'verified': True, 'kind': 'club'},
+        {'id': cid(6), 'slug': 'akil-oyunlari', 'name': 'Akıl Oyunları Kulübü', 'short': 'AO', 'color': '#22D3EE', 'about': 'Satranç, go ve zekâ oyunları', 'university': 'ODTÜ', 'official': False, 'verified': False, 'kind': 'club'},
+        {'id': cid(7), 'slug': 'mimarlik', 'name': 'Mimarlık Kulübü', 'short': 'MM', 'color': '#0D9488', 'about': 'Portfolyo atölyeleri ve yapı gezileri', 'university': 'ODTÜ', 'official': False, 'verified': False, 'kind': 'club'},
+        {'id': cid(8), 'slug': 'eymir-kosu', 'name': 'Eymir Koşu Ekibi', 'short': 'EK', 'color': '#22D3EE', 'about': 'Her pazar sabahı Eymir Gölü çevresinde koşu', 'university': 'ODTÜ', 'official': False, 'verified': False, 'kind': 'crew'},
+        {'id': cid(9), 'slug': 'bogazici-tiyatro', 'name': 'Boğaziçi Tiyatro', 'short': 'BT', 'color': '#DC2626', 'about': 'Dönem sonu oyunları ve doğaçlama atölyeleri', 'university': 'bogazici', 'official': True, 'verified': True, 'kind': 'club'},
+    ]
+    for c in clubs: c['status'] = 'active'
+    by = {c['id']: c for c in clubs}
+    # (gün farkı, saat, başlık, kategori, kulüp no, yer, ücret, kontenjan, öne çıkan)
+    rows = [(3, 10, 'Yapay Zekâ Hackathonu 2026', 'Teknoloji', 1, 'Mühendislik Fakültesi, B Amfi', 0, 186, True),
+            (5, 19, 'Bahar Konseri: Kampüs Sahnesi', 'Müzik', 2, 'Vişnelik Amfi', 150, 300, True),
+            (6, 8, 'Pazar Sabahı Eymir Koşusu', 'Spor', 8, 'Eymir Gölü', 0, 120, False),
+            (1, 18, 'Kurucularla Kariyer Söyleşisi', 'Kariyer', 3, 'Kültür Merkezi', 0, 90, True),
+            (2, 20, 'Açık Hava Sinema Gecesi', 'Sanat', 4, 'Devrim Stadı', 0, 400, False),
+            (4, 14, 'Mimarlık Portfolyo Atölyesi', 'Söyleşi', 7, 'MİM Stüdyo 3', 0, 30, False),
+            (5, 11, 'Satranç Turnuvası', 'Oyun', 6, 'KKM', 0, 64, False),
+            (6, 10, 'Gönüllü Ağaç Dikimi', 'Doğa', 5, 'Ormanlık Alan', 0, 80, True),
+            (8, 18, 'LLM ile Ürün Geliştirme Atölyesi', 'Teknoloji', 1, 'Bilgisayar Müh. Z-04', 0, 42, False),
+            (0, 21, 'Doğaçlama Atölyesi', 'Sahne', 9, 'Albert Long Hall', 0, 50, False),
+            (-9, 18, 'Kaggle Çalışma Grubu', 'Teknoloji', 1, 'Kütüphane Grup Odası', 0, 18, False)]
+    evs, going = [], {}
+    for i, (dd, hh, t, cat, cn, place, price, cap, feat) in enumerate(rows, 1):
+        c = by[cid(cn)]
+        st = (now + timedelta(days=dd)).replace(hour=hh)
+        e = {'id': f'00000000-0000-4000-8000-0000000000{i:02d}', 'title': t, 'category': cat, 'place': place, 'price': price, 'capacity': cap,
+             'starts_at': st.isoformat(), 'ends_at': (st + timedelta(hours=8 if i == 1 else 2)).isoformat(), 'featured': feat,
+             'about': 'Örnek açıklama: takımını kur ya da yerinde bul. Yemek ve mentorluk kulüpten.' if i == 1 else f'{c["name"]} etkinliği.',
+             'approval_required': i == 2, 'has_food': i == 1, 'off_campus': i == 3, 'online': False, 'permit_status': 'approved' if i == 1 else 'none',
+             'lat': 39.8917 if i == 1 else None, 'lng': 32.7836 if i == 1 else None, 'kind': 'event', 'host_name': '', 'venue_type': 'campus', 'tz': 'Europe/Istanbul',
+             'cover_url': None, 'club_id': c['id'], 'university': c['university'], 'online_platform': None,
+             'clubs': {k: c[k] for k in ('id', 'slug', 'name', 'short', 'color', 'university', 'official', 'kind', 'about')}}
+        evs.append(e)
+        going[e['id']] = [128, 2, 34, 61, 210, 12, 40, 55, 9, 20, 15][i - 1]
+    members = {cid(n): m for n, m in zip(range(1, 10), [1248, 640, 720, 410, 530, 220, 300, 310, 180])}
+    extra = {
+        'event_sessions': [{'event_id': evs[0]['id'], 'starts_at': evs[0]['starts_at'], 'title': 'Açılış ve takım kurma', 'speaker': ''},
+                           {'event_id': evs[0]['id'], 'starts_at': (datetime.fromisoformat(evs[0]['starts_at']) + timedelta(hours=3)).isoformat(), 'title': 'Mentor turları', 'speaker': ''},
+                           {'event_id': evs[0]['id'], 'starts_at': (datetime.fromisoformat(evs[0]['starts_at']) + timedelta(hours=8)).isoformat(), 'title': 'Sunumlar ve ödül töreni', 'speaker': ''}],
+        'club_sponsors': [{'club_id': cid(1), 'name': 'Nova Yazılım', 'tier': 'Ana sponsor', 'url': None}],
+        'club_posts': [],
+    }
+    return evs, going, clubs, members, extra
 
 
 ABBR = {'America/New_York': 'ET', 'America/Chicago': 'CT', 'America/Denver': 'MT', 'America/Phoenix': 'MT', 'America/Los_Angeles': 'PT', 'America/Anchorage': 'AKT', 'Pacific/Honolulu': 'HT'}
@@ -196,7 +243,9 @@ def og_image(ev, path):
 
 # ----------------------------------------------------------------------------- Sayfalar
 def head(title, desc, base, url='', image='', extra='', lang='tr', title_en=''):
-    og = (f'<meta property="og:type" content="website"><meta property="og:site_name" content="icap">'
+    # Kanonik adres yalnızca tam adres (--site) verilmişse: alan adı değişince arama motorları yeni adresi esas alır
+    canon = f'<link rel="canonical" href="{esc(url)}">' if url.startswith('http') else ''
+    og = (canon + f'<meta property="og:type" content="website"><meta property="og:site_name" content="icap">'
           f'<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">'
           + (f'<meta property="og:url" content="{esc(url)}">' if url else '')
           + (f'<meta property="og:image" content="{esc(image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
@@ -217,47 +266,204 @@ WORDMARK = '<b class="wm"><span class="i">ı<svg viewBox="0 0 24 32" aria-hidden
 TOP = lambda base, lang='', home='': (f'<div class="top"><a class="brand" href="{home or base}" aria-label="icap"><img src="{base}icon.png" alt="">{WORDMARK}</a>'
                                       f'<span class="chip lime">Interaction Capture</span>{lang}</div>')
 I18N = lambda base: f'<script src="{base}i18n.js"></script>'
-UNIS = [[u['id'], u['name'], u['short'], u['type']] for u in json.load(open(os.path.join(HERE, 'universities.json'), encoding='utf-8'))['universities']]
-SCRIPTS = lambda base, cfg, consent: (
-    I18N(base) +
-    f'<script>window.ICAP={json.dumps(cfg)};window.ICAP_CONSENT={json.dumps(consent[0], ensure_ascii=False)};'
-    f'window.ICAP_CONSENT_EN={json.dumps(consent[1], ensure_ascii=False)};</script>'
-    f'<script src="{base}unis.js"></script>'  # ~3.800 üniversite: sayfaya gömülmez, tek dosya olarak önbelleğe alınır
-    '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>'
-    '<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>'
-    f'<script src="{base}app.js"></script></body></html>')
+_UNI_ROWS = json.load(open(os.path.join(HERE, 'universities.json'), encoding='utf-8'))['universities']
+# [id, ad, kısaltma, tür, şehir] — panel sayfaları ilk dört alanı okur; şehir yalnızca kampüs/etkinlik satırında
+UNIS = [[u['id'], u['name'], u['short'], u['type'], u.get('city', '')] for u in _UNI_ROWS]
+UNI_BY_ID = {u['id']: u for u in _UNI_ROWS}
+_FOLD = str.maketrans('çğıöşüâîûÇĞİIÖŞÜÂÎÛ', 'cgiosuaiucgiiosuaiu')
+fold = lambda s: str(s or '').translate(_FOLD).lower()
+_UNI_BY_FOLD = {}
+for _u in _UNI_ROWS:
+    _UNI_BY_FOLD.setdefault(fold(_u['short']), _u); _UNI_BY_FOLD.setdefault(fold(_u['name']), _u)
 
 
-def event_page(ev, going, base, site, consent):
+def find_uni(v):
+    """Kulüp/etkinlik 'university' alanı kimlik (orta-dogu-teknik) ya da eski kayıtlarda kısaltma (ODTÜ) olabilir: app.js findUni ile aynı"""
+    if not v: return None
+    return UNI_BY_ID.get(v) or _UNI_BY_FOLD.get(fold(v))
+
+
+LEAFLET = '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>'
+CATS = ['Teknoloji', 'Müzik', 'Spor', 'Kariyer', 'Sanat', 'Sahne', 'Söyleşi', 'Gönüllülük', 'Doğa', 'Bilim', 'Gezi', 'Oyun', 'Maneviyat']
+CATS_EN = {'Teknoloji': 'Tech', 'Müzik': 'Music', 'Spor': 'Sports', 'Kariyer': 'Career', 'Sanat': 'Art', 'Sahne': 'Stage', 'Söyleşi': 'Talks', 'Gönüllülük': 'Volunteering',
+           'Doğa': 'Nature', 'Bilim': 'Science', 'Gezi': 'Trips', 'Oyun': 'Games', 'Maneviyat': 'Spirituality'}
+
+
+def SCRIPTS(base, cfg, consent, sample=False):
+    return (I18N(base) +
+            f'<script>window.ICAP={json.dumps(cfg, ensure_ascii=False)};window.ICAP_CONSENT={json.dumps(consent[0], ensure_ascii=False)};'
+            f'window.ICAP_CONSENT_EN={json.dumps(consent[1], ensure_ascii=False)};</script>'
+            f'<script src="{base}unis.js"></script>'  # ~3.800 üniversite: sayfaya gömülmez, tek dosya olarak önbelleğe alınır
+            + (f'<script src="{base}sample.js"></script>' if sample else '')  # yalnızca --sample: tarayıcı Supabase yerine örnek veriyi okur
+            + '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>'
+            '<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>'
+            f'<script src="{base}app.js"></script></body></html>')
+
+
+# ----------------------------------------------------------------------------- Ortak üst ve alt bölüm (yeni sayfalar)
+ICO_CAL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>'
+ICO_PIN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'
+
+
+def HEADER(base, active=''):
+    """Keşfet / Kulüpler / Kampüsler, TR·EN (i18n.js .lang-slot'a ekler), Giriş yap / Hesabım (app.js)"""
+    def nav(href, key, tr, en):
+        cur = ' aria-current="page"' if key == active else ''
+        return f'<a href="{base}{href}"{cur}{EN(en)}>{tr}</a>'
+    return (f'<header class="hdr"><div class="hdr-in"><a class="logo" href="{base}" aria-label="icap">{WORDMARK}</a>'
+            f'<nav class="nav" aria-label="Menü" data-en-aria-label="Menu">{nav("", "home", "Keşfet", "Discover")}{nav("k/", "clubs", "Kulüpler", "Clubs")}{nav("u/", "campus", "Kampüsler", "Campuses")}</nav>'
+            f'<span class="lang-slot"></span><button type="button" class="acct" id="acct"{EN("Log in")}>Giriş yap</button></div></header>')
+
+
+def FOOTER(base):
+    links = [('', 'icap', 'icap', ''), ('kvkk/', 'KVKK ve gizlilik', 'Privacy', 'en/privacy/'), ('kosullar/', 'Kullanım koşulları', 'Terms of Use', 'en/terms/'),
+             ('hesap-sil/', 'Hesabını sil', 'Delete your account', 'en/delete-account/'), ('sks/', 'SKS paneli', 'Student Affairs panel', 'sks/')]
+    return ('<footer class="ftr"><div class="site">' + ' · '.join(
+        f'<a href="{base}{a}"{EN(en)}{EN_HREF(base + eh) if eh else ""}>{esc(tr)}</a>' for a, tr, en, eh in links) + '</div></footer>')
+
+
+def shell(title, desc, base, url, image, body, cfg, consent, active='', extra='', title_en='', sticky=False, sample=False):
+    return (head(title, desc, base, url, image, extra, title_en=title_en)
+            + f'<a class="skip" href="#app"{EN("Skip to content")}>İçeriğe geç</a>' + HEADER(base, active) + body + FOOTER(base)
+            + ('<div class="sticky" id="sticky"></div>' if sticky else '') + SCRIPTS(base, cfg, consent, sample))
+
+
+def text_on(color):
+    """Kulüp renginin üstünde okunur yazı rengi (açık renkte koyu yazı)"""
+    try:
+        r, g, b = (int(color[i:i + 2], 16) for i in (1, 3, 5))
+        return '#15111F' if (0.299 * r + 0.587 * g + 0.114 * b) > 150 else '#fff'
+    except Exception:  # noqa: BLE001
+        return '#fff'
+
+
+def club_grad(color):
+    c = color if isinstance(color, str) and len(color) == 7 and color.startswith('#') else '#7C3AED'
+    return f'linear-gradient(120deg,#15111F 0%,#5B21B6 45%,{c} 100%)'
+
+
+def ev_cover(ev):
+    """Önceden çizilen kapak: app.js'nin cover() çıktısıyla aynı ölçüde (yüklenince yer kayması olmaz)"""
+    if ev.get('cover_url'):
+        u = esc(ev['cover_url'])
+        return f'<div class="poster"><div class="poster-bg" style="background-image:url(&quot;{u}&quot;)"></div><img src="{u}" alt="" width="800" height="1000"></div>'
+    word = '<br>'.join(esc(w) for w in ev['title'].split(':')[0].split(' ')[:2])
+    dark = ' dark' if ev['category'] == 'Spor' else ''
+    return f'<div class="cover{dark}" style="background:linear-gradient(135deg,{",".join(GRAD.get(ev["category"], GRAD["Teknoloji"]))})"><div class="word">{word}</div></div>'
+
+
+def skel_cards(n, h=290):
+    return ''.join(f'<div class="skeleton" style="height:{h}px;border-radius:22px"></div>' for _ in range(n))
+
+
+def event_page(ev, going, base, site, consent, sample=False):
     _, date, time = when(ev['starts_at'], ev.get('tz'))
     club = (ev.get('clubs') or {}).get('name', '')
     left = max(0, ev['capacity'] - going)
     desc = f'{date} · {time} · {ev["place"]} — {club}. ' + (f'{going} kişi geliyor, {left} yer kaldı.' if going >= 3 else 'Yerini ayır, QR biletin hemen gelsin.')
     url = f'{site}/e/{ev["id"]}/'
     date_en, time_en = when_en(ev['starts_at'], ev.get('tz'))
-    pre = (f'<div class="cover" style="background:linear-gradient(135deg,{",".join(GRAD.get(ev["category"], GRAD["Teknoloji"]))})">'
-           f'<div class="word">{esc(ev["title"].split(":")[0])}</div></div><h1 class="title">{esc(ev["title"])}</h1>'
-           f'<p class="muted"{EN(f"{date_en} · {time_en} · {ev["place"]}")}>{esc(date)} · {esc(time)} · {esc(ev["place"])}</p><div class="skeleton" style="height:120px;margin-top:16px"></div>')
-    leaflet = '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>'
-    return (head(f'{ev["title"]} · icap', desc, base, url, f'{site}/og/{ev["id"]}.png', leaflet)
-            + f'<div class="wrap">{TOP(base)}<main id="app">{pre}</main></div><div class="sticky" id="sticky"></div>'
-            + SCRIPTS(base, {'root': base, 'eventId': ev['id']}, consent))
+    cat = ev.get('category') or ''
+    pre = (f'<div class="ev"><div class="ev-side"><div class="ev-cover">{ev_cover(ev)}</div></div><div class="ev-main"><div class="ev-head">'
+           f'<div class="pills"><span class="pill"{EN(CATS_EN.get(cat, cat))}>{esc(cat)}</span></div><h1 class="ev-title">{esc(ev["title"])}</h1>'
+           f'<div class="rows"><div class="irow"><span class="ic v">{ICO_CAL}</span><span><b{EN(date_en)}>{esc(date)}</b><small{EN(time_en)}>{esc(time)}</small></span></div>'
+           f'<div class="irow"><span class="ic p">{ICO_PIN}</span><span><b>{esc(ev["place"])}</b><small>&nbsp;</small></span></div></div></div>'
+           '<div class="ev-reg"><div class="skeleton" style="height:146px;border-radius:22px"></div></div></div></div>')
+    return shell(f'{ev["title"]} · icap', desc, base, url, f'{site}/og/{ev["id"]}.png', f'<main id="app" class="site page">{pre}</main>',
+                 {'root': base, 'page': 'event', 'eventId': ev['id']}, consent, extra=LEAFLET, sticky=True, sample=sample)
 
 
-def index_page(base, site, consent):
-    return (head('icap · Kampüs etkinlikleri', 'Kulüp etkinliklerine tek dokunuşla katıl, QR biletin anında gelsin.', base, site + '/', f'{site}/og/site.png', title_en='icap · Campus events')
-            + f'<div class="wrap">{TOP(base)}<div class="hero"><h1{EN("What’s on campus this week?")}>Kampüste bu hafta ne var?</h1>'
-            + f'<p{EN("Join club events with a single tap. Your QR ticket arrives instantly; just scan it at the door.")}>Kulüp etkinliklerine tek dokunuşla katıl. QR biletin anında gelir, kapıda okutursun.</p></div>'
-            + f'<div class="sec"{EN("Upcoming events")}>Yaklaşan etkinlikler</div><div class="list" id="list">' + '<div class="skeleton" style="height:86px"></div>' * 3 + '</div>'
-            + f'<footer>icap · Invite · Connect · Attend · Post · Interaction Capture · <a href="{base}kvkk/"{EN("Privacy")}{EN_HREF(base + "en/privacy/")}>KVKK</a> · '
-            + f'<a href="{base}kosullar/"{EN("Terms")}{EN_HREF(base + "en/terms/")}>Koşullar</a></footer></div>'
-            + SCRIPTS(base, {'root': base}, consent))
+def campus_opts(campuses):
+    """Kampüs seçicisinin ilk listesi (etkin kulübü olan üniversiteler): [id, kısaltma, ad]"""
+    return [[u['id'], u['short'], u['name']] for u in sorted(campuses.values(), key=lambda u: fold(u['name']))]
 
 
-def notfound_page(base, consent):
-    # Henüz üretilmemiş /e/<id>/ linkleri buraya düşer; app.js id'yi adresten okuyup etkinliği yükler.
-    return (head('icap', 'Kampüs etkinlikleri', base, extra='<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>') + f'<div class="wrap">{TOP(base)}<main id="app"><div class="skeleton" style="height:240px"></div></main></div>'
-            + '<div class="sticky" id="sticky"></div>' + SCRIPTS(base, {'root': base}, consent))
+def index_page(base, site, consent, campuses, sample=False):
+    chips = f'<button type="button" class="chip2" aria-pressed="true" data-cat=""{EN("All")}>Tümü</button>' + ''.join(
+        f'<button type="button" class="chip2" aria-pressed="false" data-cat="{esc(c)}"{EN(CATS_EN[c])}>{esc(c)}</button>' for c in CATS)
+    body = (f'<main id="app" class="site page"><div class="dhead"><div><h1 class="h1"{EN("This week on campus")}>Bu hafta kampüste</h1>'
+            f'<p class="muted" id="sub">&nbsp;</p></div>'
+            f'<label class="picker"><span{EN("Campus")}>Kampüs</span><select id="campus"><option value=""{EN("All")}>Tümü</option></select></label></div>'
+            f'<label class="search"><span class="sr"{EN("Search")}>Ara</span><input id="q" type="search" autocomplete="off" placeholder="Etkinlik, kulüp veya yer ara" data-en-placeholder="Search events, clubs or places"></label>'
+            f'<div class="chips" role="group" aria-label="Kategori" data-en-aria-label="Category">{chips}</div>'
+            f'<div class="days" id="days" role="group" aria-label="Gün" data-en-aria-label="Day">' + '<div class="skeleton day-sk"></div>' * 7 + '</div>'
+            f'<section id="feat" class="hide"><h2 class="h2"{EN("Featured")}>Öne çıkanlar</h2><div class="grid4" id="featgrid"></div></section>'
+            f'<section><h2 class="h2" id="alltitle"{EN("Upcoming events")}>Yaklaşan etkinlikler</h2><div class="grid4" id="all">{skel_cards(8)}</div></section></main>')
+    return shell('icap · Kampüs etkinlikleri', 'Kampüslerdeki kulüp etkinlikleri: tarih, yer ve kayıt. QR bilet kayıtla gelir.', base, site + '/', f'{site}/og/site.png',
+                 body, {'root': base, 'page': 'home', 'campuses': campus_opts(campuses)}, consent, active='home', title_en='icap · Campus events', sample=sample)
+
+
+def club_tile(c, base, members=None, upcoming=None):
+    fg = text_on(c.get('color'))
+    parts = []
+    if members is not None: parts.append(f'{members:,}'.replace(',', '.') + ' üye')
+    if upcoming: parts.append(f'{upcoming} yaklaşan')
+    if c.get('kind') == 'crew': parts.append('Ekip')
+    return (f'<a class="ctile" href="{base}k/{esc(c["slug"])}/"><span class="logo-sq" style="background:{esc(c.get("color") or "#7C3AED")};color:{fg}">{esc(c.get("short") or "")}</span>'
+            f'<span class="ct"><b>{esc(c["name"])}</b><small>{esc(" · ".join(parts))}</small></span></a>')
+
+
+def club_page(c, uni, base, site, consent, members, sample=False):
+    fg = text_on(c.get('color'))
+    where = ', '.join(x for x in ((uni or {}).get('short'), (uni or {}).get('city')) if x)
+    sub = ' · '.join(x for x in (c.get('about'), where) if x)
+    body = (f'<main id="app" class="site page"><div class="banner" style="background:{club_grad(c.get("color"))}"></div>'
+            f'<div class="chead"><span class="logo-sq xl" style="background:{esc(c.get("color") or "#7C3AED")};color:{fg}">{esc(c.get("short") or "")}</span>'
+            f'<div class="chead-t"><h1 class="h1">{esc(c["name"])}'
+            + (f' <span class="pill"{EN("Official club")}>Resmî kulüp</span>' if c.get('official') else '')
+            + f'</h1><p class="muted">{esc(sub)}</p></div><div class="chead-a"><div class="skeleton" style="width:150px;height:52px"></div></div></div>'
+            '<div class="stats">' + '<div class="skeleton" style="height:84px;border-radius:22px"></div>' * 3 + '</div>'
+            f'<div class="cbody"><div><div class="grid2">{skel_cards(2)}</div></div><aside></aside></div></main>')
+    desc = (c.get('about') or c['name']) + (f' · {where}' if where else '') + (f' · {members} üye' if members else '')
+    return shell(f'{c["name"]} · icap', desc, base, f'{site}/k/{c["slug"]}/', f'{site}/og/site.png', body,
+                 {'root': base, 'page': 'club', 'club': {k: c.get(k) for k in ('id', 'slug', 'name', 'short', 'color', 'about', 'university', 'official', 'kind')}},
+                 consent, active='clubs', sample=sample)
+
+
+def campus_page(u, clubs, ev_week, base, site, consent, members, upcoming, sample=False):
+    tiles = ''.join(club_tile(c, base, members.get(c['id'], 0), upcoming.get(c['id'], 0)) for c in clubs)
+    city = (' · ' + u['city'].upper()) if u.get('city') else ''
+    body = (f'<main id="app" class="site page"><section class="uhead"><div><p class="eyebrow"{EN("CAMPUS" + city)}>KAMPÜS{esc(city)}</p>'
+            f'<h1 class="h1">{esc(u["name"])}</h1><p class="muted"{EN("Events and club pages from this campus.")}>Kampüsteki kulüplerin etkinlikleri ve kulüp sayfaları.</p></div>'
+            f'<div class="ustats"><div class="ustat"><b>{len(clubs)}</b><small{EN("clubs")}>kulüp</small></div><div class="ustat"><b>{ev_week}</b><small{EN("this week")}>bu hafta</small></div></div></section>'
+            f'<div class="shead"><h2 class="h2"{EN("This week")}>Bu hafta</h2><a class="more" href="{base}?u={esc(u["id"])}"{EN("See all →")}>Tümünü gör →</a></div>'
+            f'<div class="grid4" id="week">{skel_cards(4)}</div>'
+            f'<h2 class="h2"{EN("Clubs")}>Kulüpler</h2><div class="grid4 tiles" id="uclubs">{tiles}</div>'
+            f'<div class="sks"><div><p{EN("For Student Affairs")}>SKS için</p><b{EN("Club approvals, event permits and attendance reports.")}>Kulüp onayları, etkinlik izinleri ve katılım raporları.</b></div>'
+            f'<a class="btn-lime" href="{base}sks/"{EN("Open the panel")}>SKS paneline git</a></div></main>')
+    desc = f'{u["name"]}: {len(clubs)} kulüp, bu hafta {ev_week} etkinlik.'
+    return shell(f'{u["short"]} · Kampüs · icap', desc, base, f'{site}/u/{u["id"]}/', f'{site}/og/site.png', body,
+                 {'root': base, 'page': 'campus', 'uni': u['id']}, consent, active='campus', sample=sample)
+
+
+def clubs_index(clubs, base, site, consent, campuses, members, upcoming, sample=False):
+    tiles = ''.join(club_tile(c, base, members.get(c['id'], 0), upcoming.get(c['id'], 0)) for c in clubs)
+    body = (f'<main id="app" class="site page"><div class="dhead"><div><h1 class="h1"{EN("Clubs")}>Kulüpler</h1><p class="muted" id="sub">{len(clubs)} kulüp</p></div>'
+            f'<label class="picker"><span{EN("Campus")}>Kampüs</span><select id="campus"><option value=""{EN("All")}>Tümü</option></select></label></div>'
+            f'<label class="search"><span class="sr"{EN("Search")}>Ara</span><input id="q" type="search" autocomplete="off" placeholder="Kulüp ara" data-en-placeholder="Search clubs"></label>'
+            f'<div class="grid4 tiles" id="list">{tiles}</div></main>')
+    return shell('Kulüpler · icap', 'Kampüslerdeki öğrenci kulüpleri ve yaklaşan etkinlikleri.', base, f'{site}/k/', f'{site}/og/site.png', body,
+                 {'root': base, 'page': 'clubs', 'campuses': campus_opts(campuses)}, consent, active='clubs', title_en='Clubs · icap', sample=sample)
+
+
+def campuses_index(campuses, nclubs, base, site, consent, sample=False):
+    tiles = ''.join(f'<a class="ctile" href="{base}u/{esc(u["id"])}/" data-us="{1 if u["id"].startswith("us-") else 0}"><span class="logo-sq" style="background:var(--tint-v);color:var(--violet-text)">{esc(u["short"][:3].upper())}</span>'
+                    f'<span class="ct"><b>{esc(u["name"])}</b><small>{esc(u.get("city", ""))} · {nclubs.get(u["id"], 0)} kulüp</small></span></a>'
+                    for u in sorted(campuses.values(), key=lambda u: fold(u['name'])))
+    body = (f'<main id="app" class="site page"><div class="dhead"><div><h1 class="h1"{EN("Campuses")}>Kampüsler</h1>'
+            f'<p class="muted"{EN("Campuses with at least one club on icap.")}>icap’te kulübü olan kampüsler.</p></div></div><div class="grid4 tiles" id="list">{tiles}</div></main>')
+    return shell('Kampüsler · icap', 'icap’te kulübü olan kampüsler.', base, f'{site}/u/', f'{site}/og/site.png', body,
+                 {'root': base, 'page': 'campuses'}, consent, active='campus', title_en='Campuses · icap', sample=sample)
+
+
+def notfound_page(base, consent, page='', url='', image='', sample=False):
+    # Henüz üretilmemiş /e/<id>/, /k/<kısa-ad>/, /u/<kampüs>/ linkleri buraya düşer; app.js adresten okuyup yükler.
+    # page='invite': /d/?k=KOD davet sayfası (gerçek dosya; bağlantı önizlemeleri 200 görür)
+    cfg = {'root': base}
+    if page: cfg['page'] = page
+    title, desc = ('icap · Davet', 'Bir arkadaşın seni icap’te bir buluşmaya davet etti.') if page == 'invite' else ('icap', 'Kampüs etkinlikleri')
+    return shell(title, desc, base, url, image, '<main id="app" class="site page"><div class="skeleton" style="height:320px;border-radius:28px"></div></main>',
+                 cfg, consent, extra=LEAFLET, sticky=True, sample=sample)
 
 
 def alternates(base, site, tr_slug):
@@ -342,12 +548,41 @@ def site_image(path):
               'place': 'Kulüp etkinliklerine tek dokunuşla katıl', 'price': 0, 'clubs': {'name': 'Kulüp etkinlikleri'}}, path)
 
 
+def fetch_in(path, col, ids, size=100):
+    """in.(…) sorgusunu parçalara bölerek çeker (adres uzunluğu ve 1000 satır sınırı)"""
+    rows = []
+    for i in range(0, len(ids), size):
+        rows += fetch(f'{path}&{col}=in.({",".join(ids[i:i + size])})')
+    return rows
+
+
+def parse_ts(iso):
+    return datetime.fromisoformat(iso.replace('Z', '+00:00'))
+
+
+def ended(ev, now):
+    """app.js ended() ile aynı: bitiş saati varsa ona kadar, yoksa başlangıçtan 6 saat sonrasına kadar güncel"""
+    if ev.get('ends_at'): return parse_ts(ev['ends_at']) < now
+    return parse_ts(ev['starts_at']) < now - timedelta(hours=6)
+
+
+SAFE_SLUG = __import__('re').compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$')
+
+
+def sitemap(site, paths):
+    today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+    urls = ''.join(f'<url><loc>{esc(site + "/" + p)}</loc><lastmod>{today}</lastmod></url>' for p in paths)
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default='dist'); ap.add_argument('--base', default='/')
     ap.add_argument('--site', default=''); ap.add_argument('--sample', action='store_true')
+    ap.add_argument('--cname', default='', help='GitHub Pages özel alan adı (ör. icap.club): çıktıya CNAME dosyası yazılır')
     a = ap.parse_args()
     base = a.base if a.base.endswith('/') else a.base + '/'
+    if not base.startswith('/'): base = '/' + base
     site = (a.site or '').rstrip('/')
     out = a.out
     if os.path.exists(out): shutil.rmtree(out)
@@ -355,35 +590,67 @@ def main():
     os.makedirs(os.path.join(out, 'og'), exist_ok=True)
     k = json.load(open(os.path.join(HERE, 'kvkk.json'), encoding='utf-8'))
     consent = (k['consent'], k['consent_en'])  # kayıt formundaki açık rıza metni (TR, EN)
+    now = datetime.now(timezone.utc)
+    sm = a.sample
 
     if a.sample:
-        events, going = sample()
+        events, going, clubs, members, extra = sample()
+        # Tarayıcıdaki örnek veri katmanı (app.js sampleClient): sayfalar ağ olmadan da dolu görünür
+        stats = [{'event_id': e['id'], 'going': going[e['id']]} for e in events]
+        data = {'events': [{k_: v for k_, v in e.items() if k_ != 'clubs'} for e in events], 'clubs': clubs, 'event_stats': stats,
+                'club_stats': [{'club_id': c, 'members': m} for c, m in members.items()], **extra}
+        open(os.path.join(out, 'sample.js'), 'w', encoding='utf-8').write('window.ICAP_SAMPLE=' + json.dumps(data, ensure_ascii=False) + ';')
     else:
         # Bitiş saati olan uzun etkinlikler (en fazla 14 gün) başladıktan sonra da güncel kalır
-        since = (datetime.now(timezone.utc) - timedelta(days=14)).strftime('%Y-%m-%dT%H:%M:%SZ')
-        events = fetch(f'events?select=id,title,place,starts_at,price,capacity,category,about,approval_required,cover_url,kind,host_name,venue_type,tz,clubs(name,short,color,university)&starts_at=gte.{since}&order=starts_at&limit=500')
+        since = (now - timedelta(days=14)).strftime('%Y-%m-%dT%H:%M:%SZ')
+        events = fetch(f'events?select=id,title,place,starts_at,ends_at,price,capacity,category,about,approval_required,cover_url,kind,host_name,venue_type,tz,university,club_id,'
+                       f'clubs(id,slug,name,short,color,university)&starts_at=gte.{since}&order=starts_at&limit=500')
         # Katılımcı sayıları yalnızca bu etkinlikler için (tüm görünüm 1000 satır sınırına takılıyordu)
-        going = {}
-        ids = [e['id'] for e in events]
-        for i in range(0, len(ids), 100):
-            part = ','.join(ids[i:i + 100])
-            going.update({r['event_id']: r['going'] for r in fetch(f'event_stats?select=event_id,going&event_id=in.({part})')})
+        going = {r['event_id']: r['going'] for r in fetch_in('event_stats?select=event_id,going', 'event_id', [e['id'] for e in events])}
         # Kulübü görünmeyen (reddedilmiş) etkinliklerin sayfası üretilmez; buluşmalar açanın adıyla gösterilir
         events = [e for e in events if e.get('clubs') or e.get('kind') == 'meetup']
         for e in events:
             if not e.get('clubs'): e['clubs'] = {'name': e.get('host_name') or 'Bir öğrenci', 'short': '', 'color': '#7C3AED', 'university': ''}
+        # Etkin kulüpler (RLS: anonim yalnızca 'active' olanları görür) ve üye sayıları
+        clubs = fetch('clubs?select=id,slug,name,short,color,about,university,official,kind&status=eq.active&order=name&limit=5000')
+        members = {r['club_id']: r['members'] for r in fetch_in('club_stats?select=club_id,members', 'club_id', [c['id'] for c in clubs])}
+    clubs = [c for c in clubs if c.get('kind', 'club') in ('club', 'crew') and SAFE_SLUG.match(c.get('slug') or '')]
 
-    for ev in events:
-        d = os.path.join(out, 'e', ev['id']); os.makedirs(d, exist_ok=True)
-        open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(event_page(ev, going.get(ev['id'], 0), base, site, consent))
-        og_image(ev, os.path.join(out, 'og', f'{ev["id"]}.png'))
-    site_image(os.path.join(out, 'og', 'site.png'))
-    open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(index_page(base, site, consent))
-    open(os.path.join(out, '404.html'), 'w', encoding='utf-8').write(notfound_page(base, consent))
+    # Kampüs = etkin kulübü olan üniversite. Kulübün 'university' alanı kimlik ya da kısaltma olabilir.
+    campuses, by_uni = {}, {}
+    for c in clubs:
+        u = find_uni(c.get('university'))
+        c['_uni'] = u['id'] if u else ''
+        if u: campuses[u['id']] = u; by_uni.setdefault(u['id'], []).append(c)
+    upcoming, week = {}, {}
+    for e in events:
+        if e.get('kind') == 'meetup' or ended(e, now): continue
+        cid_ = (e.get('clubs') or {}).get('id') or e.get('club_id')
+        if cid_: upcoming[cid_] = upcoming.get(cid_, 0) + 1
+        u = find_uni(e.get('university')) or find_uni((e.get('clubs') or {}).get('university'))
+        if u and parse_ts(e['starts_at']) < now + timedelta(days=7): week[u['id']] = week.get(u['id'], 0) + 1
 
     def page(rel, html_):
-        os.makedirs(os.path.join(out, *rel.split('/')), exist_ok=True)
-        open(os.path.join(out, *rel.split('/'), 'index.html'), 'w', encoding='utf-8').write(html_)
+        d = os.path.join(out, *[p for p in rel.split('/') if p])
+        os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(html_)
+
+    for ev in events:
+        page(f'e/{ev["id"]}', event_page(ev, going.get(ev['id'], 0), base, site, consent, sm))
+        og_image(ev, os.path.join(out, 'og', f'{ev["id"]}.png'))
+    site_image(os.path.join(out, 'og', 'site.png'))
+    open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(index_page(base, site, consent, campuses, sm))
+    open(os.path.join(out, '404.html'), 'w', encoding='utf-8').write(notfound_page(base, consent, sample=sm))
+    # Davet linki /d/?k=KOD: gerçek sayfa (önizleme botları 404 yerine 200 alır); davet mantığı app.js'de
+    page('d', notfound_page(base, consent, 'invite', f'{site}/d/' if site else '', f'{site}/og/site.png' if site else '', sm))
+    # Kulüp sayfaları (/k/<kısa-ad>/), kulüp listesi (/k/), kampüs sayfaları (/u/<kimlik>/) ve listesi (/u/)
+    for c in clubs:
+        page(f'k/{c["slug"]}', club_page(c, campuses.get(c['_uni']), base, site, consent, members.get(c['id'], 0), sm))
+    page('k', clubs_index(clubs, base, site, consent, campuses, members, upcoming, sm))
+    for uid, u in campuses.items():
+        page(f'u/{uid}', campus_page(u, by_uni[uid], week.get(uid, 0), base, site, consent, members, upcoming, sm))
+    page('u', campuses_index(campuses, {k_: len(v) for k_, v in by_uni.items()}, base, site, consent, sm))
+
     # Yasal sayfalar: Türkçe (/kvkk/, /kosullar/, /hesap-sil/) ve İngilizce (/en/privacy/, /en/terms/, /en/delete-account/)
     page('kvkk', kvkk_page(k, base, site))
     page(LEGAL_EN['kvkk'], kvkk_page(k, base, site, en=True))
@@ -391,14 +658,26 @@ def main():
     for slug in ('kosullar', 'hesap-sil'):
         page(slug, legal_page(legal[slug], slug, base, site))
         page(LEGAL_EN[slug], legal_page(legal[slug + '_en'], slug, base, site, en=True))
-    os.makedirs(os.path.join(out, 'odeme'), exist_ok=True)
-    open(os.path.join(out, 'odeme', 'index.html'), 'w', encoding='utf-8').write(payment_page(base, site))
+    page('odeme', payment_page(base, site))
     # Üniversite listesi: site sayfaları (unis.js) ve yönetim/SKS panelleri (admin/unis.js) ortak okur
     unis_js = 'window.ICAP_UNIS=' + json.dumps(UNIS, ensure_ascii=False, separators=(',', ':')) + ';'
     for f in ('unis.js', os.path.join('admin', 'unis.js')):
         open(os.path.join(out, f), 'w', encoding='utf-8').write(unis_js)
     open(os.path.join(out, '.nojekyll'), 'w').close()
-    print(f'{len(events)} etkinlik sayfası üretildi → {out}')
+
+    # Alan adı hazırlığı: site haritası, robots.txt ve (verilirse) GitHub Pages CNAME dosyası
+    if site:
+        paths = ([''] + [f'e/{e["id"]}/' for e in events if not ended(e, now)] + ['k/'] + [f'k/{c["slug"]}/' for c in clubs]
+                 + ['u/'] + [f'u/{u}/' for u in campuses] + ['kvkk/', 'kosullar/', 'hesap-sil/', 'en/privacy/', 'en/terms/', 'en/delete-account/'])
+        open(os.path.join(out, 'sitemap.xml'), 'w', encoding='utf-8').write(sitemap(site, paths))
+        open(os.path.join(out, 'robots.txt'), 'w', encoding='utf-8').write(
+            f'User-agent: *\nDisallow: {base}admin/\nDisallow: {base}hesap/\nDisallow: {base}odeme/\n\nSitemap: {site}/sitemap.xml\n')
+    else:
+        print('not: --site verilmedi, sitemap.xml ve robots.txt üretilmedi')
+    if a.cname:
+        cname = a.cname.strip().lower().removeprefix('https://').removeprefix('http://').strip('/')
+        open(os.path.join(out, 'CNAME'), 'w', encoding='utf-8').write(cname + '\n')
+    print(f'{len(events)} etkinlik, {len(clubs)} kulüp, {len(campuses)} kampüs sayfası üretildi → {out}')
 
 
 if __name__ == '__main__':

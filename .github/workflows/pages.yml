@@ -38,11 +38,20 @@ jobs:
           cp "$(find /tmp/pj -name 'PlusJakartaSans_800ExtraBold.ttf' | head -1)" "$GITHUB_WORKSPACE/fonts/PlusJakartaSans-ExtraBold.ttf"
           cp "$(find /tmp/pj -name 'PlusJakartaSans_600SemiBold.ttf' | head -1)" "$GITHUB_WORKSPACE/fonts/PlusJakartaSans-SemiBold.ttf"
           ls "$GITHUB_WORKSPACE/fonts"
+      # Alan adı: icap-web › Settings › Secrets and variables › Actions › Variables › SITE_DOMAIN (ör. icap.club).
+      # Tanımlıysa site kök dizinden o adresle üretilir ve CNAME dosyası yazılır; tanımsızsa github.io/icap-web adresi.
+      # GitHub Pages özel alan adı açıkken eski github.io bağlantıları yeni adrese kendiliğinden yönlenir.
       - name: Sayfaları üret
+        env:
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
         run: |
           OWNER="${GITHUB_REPOSITORY_OWNER}"
           REPO="${GITHUB_REPOSITORY#*/}"
-          python3 build.py --out dist --base "/${REPO}/" --site "https://${OWNER}.github.io/${REPO}"
+          if [ -n "${SITE_DOMAIN}" ]; then
+            python3 build.py --out dist --base "/" --site "https://${SITE_DOMAIN}" --cname "${SITE_DOMAIN}"
+          else
+            python3 build.py --out dist --base "/${REPO}/" --site "https://${OWNER}.github.io/${REPO}"
+          fi
       # Pages üçlüsü birlikte sabit: upload-pages-artifact@v5 + deploy-pages@v5 "No artifacts named github-pages" hatası verdi.
       # Node 20 uyarısı veriyor ama çalışıyor; yükseltme ayrı bir dalda denenmeli.
       - uses: actions/configure-pages@v5
