@@ -147,6 +147,10 @@ footer a{color:var(--muted);font-weight:700}
 .sug button:first-child{border-top:0}
 .sug button b{font-size:14px;font-weight:700}
 .sug button small{color:var(--muted);font-size:12px;font-weight:600;flex:none}
+/* Yazılan harfler sonuçta vurgulu; "… adıyla ekle" satırı mor */
+.sug mark{background:none;color:#6D28D9;font-weight:800}
+.sug button[data-custom] b{color:#6D28D9}
+.sug button[data-custom]{flex-direction:column;align-items:flex-start;gap:2px}
 .map{display:block;border-radius:20px;overflow:hidden;border:1.5px solid var(--border);margin:-4px 0 14px;text-decoration:none;background:#fff}
 .map #evmap{height:160px;pointer-events:none}
 .map span{display:block;padding:10px 14px;font-weight:800;color:var(--violet);font-size:14px}

@@ -33,7 +33,8 @@
     'icap hesabınla giriş yap.': 'Log in with your icap account.',
     'Yeni hesap': 'New account',
     'Ad Soyad': 'Full name',
-    'Üniversiten (isteğe bağlı)': 'Your university (optional)',
+    'Üniversiten (isteğe bağlı)': 'Your university (optional)', 'Okulun ya da kurumun (isteğe bağlı)': 'Your school or organization (optional)',
+    'adıyla ekle': 'add as new', 'Listede yoksa kendi okulunu ya da kurumunu yaz': 'Not listed? Type your school or organization',
     'Bölüm (ör. Bilgisayar Müh.)': 'Department (e.g. Computer Eng.)',
     'E-posta': 'Email',
     'Şifre (en az 6 karakter)': 'Password (at least 6 characters)',
@@ -291,27 +292,45 @@
   }
 
   // ------------------------------------------------------------------ Kayıt / giriş formu (etkinlik sayfasında satır içi, diğer sayfalarda pencere)
-  var A = { tab: 'signup', busy: false, err: null, info: null, uni: null, uniText: '' };
+  var A = { tab: 'signup', busy: false, err: null, info: null, uni: null, uniText: '', custom: null };
 
   function uniField() {
     var u = A.uni ? findUni(A.uni) : null;
     return '<label class="field">' +
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg>' +
-      '<input id="uniq" type="text" placeholder="' + esc(T('Üniversiten (isteğe bağlı)')) + '" aria-label="' + esc(T('Üniversiten (isteğe bağlı)')) + '" autocomplete="off" value="' + esc(u ? u[1] : (A.uniText || '')) + '">' +
-      (u ? '<span class="ok" aria-hidden="true">✓</span>' : '') + '</label><div id="unisug" class="sug"></div>';
+      '<input id="uniq" type="text" placeholder="' + esc(T('Okulun ya da kurumun (isteğe bağlı)')) + '" aria-label="' + esc(T('Okulun ya da kurumun (isteğe bağlı)')) + '" autocomplete="off" value="' + esc(u ? u[1] : (A.custom || A.uniText || '')) + '">' +
+      (u || A.custom ? '<span class="ok" aria-hidden="true">✓</span>' : '') + '</label><div id="unisug" class="sug"></div>';
+  }
+  // Arama sonucunda yazılan harfler vurgulanır (Türkçe karakter duyarsız; fold harf sayısını değiştirmez)
+  function hl(text, q) {
+    var t = fold(text), f = fold(String(q || '').trim()), rs = [];
+    if (!f) return esc(text);
+    var w = t.indexOf(f);
+    if (w >= 0) rs.push([w, w + f.length]);
+    else f.split(/\s+/).forEach(function (x) { var i = x && t.indexOf(x); if (x && i >= 0) rs.push([i, i + x.length]); });
+    rs.sort(function (a, b) { return a[0] - b[0]; });
+    var out = '', at = 0;
+    rs.forEach(function (r) { if (r[0] < at) return; out += esc(text.slice(at, r[0])) + '<mark>' + esc(text.slice(r[0], r[1])) + '</mark>'; at = r[1]; });
+    return out + esc(text.slice(at));
   }
   function bindUni() {
     var inp = document.getElementById('uniq'), box = document.getElementById('unisug');
     if (!inp) return;
+    var done = function () { box.innerHTML = ''; inp.insertAdjacentHTML('afterend', '<span class="ok" aria-hidden="true">✓</span>'); };
     inp.oninput = function () {
-      A.uni = null; A.uniText = inp.value;
+      A.uni = null; A.custom = null; A.uniText = inp.value;
       var ok = inp.parentNode.querySelector('.ok'); if (ok) ok.remove();
-      var list = searchUnis(inp.value);
+      var q = inp.value.trim(), list = searchUnis(inp.value);
+      var exact = list.some(function (u) { return fold(u[1]) === fold(q); });
       box.innerHTML = list.map(function (u) {
-        return '<button type="button" data-u="' + esc(u[0]) + '"><b>' + esc(u[1]) + '</b><small>' + esc(TYPE[u[3]] ? T(TYPE[u[3]]) : '') + '</small></button>';
-      }).join('');
-      var bs = box.querySelectorAll('button');
-      for (var i = 0; i < bs.length; i++) bs[i].onclick = function (e) { A.uni = e.currentTarget.getAttribute('data-u'); A.uniText = ''; box.innerHTML = ''; inp.value = findUni(A.uni)[1]; inp.insertAdjacentHTML('afterend', '<span class="ok" aria-hidden="true">✓</span>'); };
+        return '<button type="button" data-u="' + esc(u[0]) + '"><b>' + hl(u[1], q) + '</b><small>' + esc(TYPE[u[3]] ? T(TYPE[u[3]]) : '') + '</small></button>';
+      }).join('') +
+        // Listede olmayan okul/kurum: yazılan adla eklenir (kampüs seçimi zorunlu değil)
+        (q.length >= 2 && !exact ? '<button type="button" data-custom><b>“' + esc(q) + '” ' + esc(T('adıyla ekle')) + '</b><small>' + esc(T('Listede yoksa kendi okulunu ya da kurumunu yaz')) + '</small></button>' : '');
+      var bs = box.querySelectorAll('button[data-u]');
+      for (var i = 0; i < bs.length; i++) bs[i].onclick = function (e) { A.uni = e.currentTarget.getAttribute('data-u'); A.custom = null; A.uniText = ''; inp.value = findUni(A.uni)[1]; done(); };
+      var cb = box.querySelector('button[data-custom]');
+      if (cb) cb.onclick = function () { A.custom = q.replace(/\s+/g, ' ').slice(0, 80); A.uni = null; A.uniText = A.custom; inp.value = A.custom; done(); };
     };
   }
   // Kayıt formundaki açık rıza: "Aydınlatma Metni" / "Privacy Notice" ifadesi gizlilik sayfasına bağlantı olur
@@ -354,7 +373,7 @@
     var pw = document.getElementById('pw').value || '';
     var name = su ? (document.getElementById('name').value || '').trim() : '';
     var dept = su ? (document.getElementById('dept').value || '').trim() : '';
-    var uni = su ? (A.uni || '') : '';
+    var uni = su ? (A.uni || A.custom || '') : '';
     A.info = null;
     if (su && name.length < 3) { A.err = T('Adını ve soyadını yaz.'); return rerender(); }
     if (!/\S+@\S+\.\S+/.test(email)) { A.err = T('Geçerli bir e-posta adresi gir.'); return rerender(); }
