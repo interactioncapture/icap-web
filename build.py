@@ -387,8 +387,7 @@ def index_page(base, site, consent, campuses, sample=False):
             f'<p class="muted" id="sub">&nbsp;</p></div>'
             f'<label class="picker"><span{EN("Campus")}>Kampüs</span><select id="campus"><option value=""{EN("All")}>Tümü</option></select></label></div>'
             f'<label class="search"><span class="sr"{EN("Search")}>Ara</span><input id="q" type="search" autocomplete="off" placeholder="Etkinlik, kulüp veya yer ara" data-en-placeholder="Search events, clubs or places"></label>'
-            f'<div class="intents" id="intents" role="group" aria-label="Ne yapmak istersin" data-en-aria-label="What do you want to do"><div class="skeleton" style="height:34px;width:70%"></div></div>'
-            f'<div class="topics" id="topics" role="group" aria-label="Konu" data-en-aria-label="Topic" hidden></div>'
+            f'<div class="topics" id="topics" role="group" aria-label="Konu" data-en-aria-label="Topic"><div class="skeleton" style="height:150px"></div></div>'
             f'<div class="days" id="days" role="group" aria-label="Gün" data-en-aria-label="Day">' + '<div class="skeleton day-sk"></div>' * 7 + '</div>'
             f'<section id="feat" class="hide"><h2 class="h2"{EN("Featured")}>Öne çıkanlar</h2><div class="grid4" id="featgrid"></div></section>'
             f'<section><h2 class="h2" id="alltitle"{EN("Upcoming events")}>Yaklaşan etkinlikler</h2><div class="grid4" id="all">{skel_cards(8)}</div></section></main>')

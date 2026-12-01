@@ -140,7 +140,7 @@
   };
   var CAT_EN = { Teknoloji: 'Tech', 'Müzik': 'Music', Spor: 'Sports', Kariyer: 'Career', Sanat: 'Art', Sahne: 'Stage', 'Söyleşi': 'Talks', 'Gönüllülük': 'Volunteering', 'Doğa': 'Nature', Bilim: 'Science', Gezi: 'Trips', Oyun: 'Games', Maneviyat: 'Spirituality' };
   function catName(c) { return isEn() ? (CAT_EN[c] || c) : c; }
-  // Konu seçimi iki katlı: niyet fiili ve altında konu kareleri. Uygulamadaki src/data/topics.ts ile aynı (tests/topics.test.ts denetler)
+  // Konu sırası (eşit sayıda etkinlikte): uygulamadaki src/data/topics.ts ile aynı (tests/topics.test.ts denetler)
   var INTENTS = [
     {k: 'learn', t: 'Öğren', cats: ['Teknoloji', 'Bilim', 'Söyleşi', 'Kariyer']},
     {k: 'watch', t: 'Dinle, izle', cats: ['Müzik', 'Sahne', 'Sanat']},
@@ -149,8 +149,7 @@
     {k: 'play', t: 'Oyna', cats: ['Oyun']},
     {k: 'calm', t: 'Sakinleş', cats: ['Maneviyat']}
   ];
-  var INTENT_EN = { learn: 'Learn', watch: 'Listen and watch', move: 'Get moving', give: 'Give back', play: 'Play', calm: 'Unwind' };
-  function intentOf(cat) { for (var i = 0; i < INTENTS.length; i++) if (INTENTS[i].cats.indexOf(cat) >= 0) return INTENTS[i]; return null; }
+  var TOPICS = INTENTS.reduce(function (a, i) { return a.concat(i.cats); }, []);
   var DARK = { Spor: true };
   // Online platform adları (030; bağlantının kendisi yalnızca kaydı kesinleşene ayrı tablodan gelir)
   var PLAT = { zoom: 'Zoom', meet: 'Google Meet', teams: 'Microsoft Teams', youtube: 'YouTube', twitch: 'Twitch', discord: 'Discord', webex: 'Webex', other: 'Online' };
@@ -846,59 +845,71 @@
 
   // ------------------------------------------------------------------ Keşfet (ana sayfa)
   function pageHome() {
-    var H = { evs: null, clubs: [], campus: initialCampus(), intent: '', cat: '', day: '', q: '' };
+    var H = { evs: null, clubs: [], campus: initialCampus(), cat: '', day: '', q: '', topicKey: '' };
     var sel = document.getElementById('campus'), qi = document.getElementById('q');
     fillCampusSelect(sel, [], H.campus);
     sel.onchange = function () { H.campus = sel.value; H.day = ''; saveCampus(H.campus); syncUrl(); render(); };
     var t; qi.oninput = function () { clearTimeout(t); t = setTimeout(function () { H.q = qi.value; render(); }, 120); };
-    // Niyet ve konu düğmeleri her çizimde yenilenir: tıklama kapsayıcılarda yakalanır
-    document.getElementById('intents').onclick = function (e) {
-      var b = e.target.closest('[data-intent]'); if (!b) return;
-      var k = b.getAttribute('data-intent'); H.cat = ''; H.intent = (k && H.intent !== k) ? k : ''; render();
-      refocus('#intents [data-intent="' + k + '"]');
-    };
-    document.getElementById('topics').onclick = function (e) {
+    // Konu kareleri yerinde güncellenir (kayma baştan başlamasın); tıklama kapsayıcıda yakalanır
+    var tp = document.getElementById('topics');
+    tp.onclick = function (e) {
       var b = e.target.closest('[data-cat]'); if (!b) return;
       var c = b.getAttribute('data-cat'); H.cat = H.cat === c ? '' : c; render();
-      refocus('#topics [data-cat="' + c.replace(/"/g, '') + '"]');
     };
-    // Düğmeler yeniden çizilince klavye odağı aynı düğmede kalsın
-    function refocus(sel) { var x = document.querySelector(sel); if (x) x.focus({ preventScroll: true }); }
+    // Dokunmatikte parmak şeritteyken durur, bırakınca kısa süre sonra devam eder (fare: :hover)
+    // Satır ekrana sığıyorsa kaymaz, kopyalar gizlenir (geniş ekran); sığmıyorsa süre dizi genişliğinden: her satır ≈26 px/sn
+    function fitRows() {
+      Array.prototype.forEach.call(tp.querySelectorAll('.trow'), function (row) {
+        var tr = row.firstChild, w = tr.firstChild.offsetWidth;
+        row.classList.toggle('fit', w > 0 && w <= row.clientWidth);
+        if (w) tr.style.animationDuration = Math.round(w / 26) + 's';
+      });
+    }
+    var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(fitRows, 150); });
+    var hold;
+    tp.addEventListener('touchstart', function () { clearTimeout(hold); tp.classList.add('hold'); }, { passive: true });
+    tp.addEventListener('touchend', function () { clearTimeout(hold); hold = setTimeout(function () { tp.classList.remove('hold'); }, 1800); }, { passive: true });
     function syncUrl() { try { var u = new URL(location.href); if (H.campus) u.searchParams.set('u', H.campus); else u.searchParams.delete('u'); history.replaceState(null, '', u.href); } catch (e) { /* yok say */ } }
     function base(skipDay, skipTopic) {
       var f = fold(H.q.trim());
       return (H.evs || []).filter(function (e) {
         if (H.campus && evUni(e) !== H.campus) return false;
         if (!skipTopic && H.cat && e.category !== H.cat) return false;
-        if (!skipTopic && !H.cat && H.intent && (intentOf(e.category) || {}).k !== H.intent) return false;
         if (!skipDay && H.day && dayKey(e.starts_at, DAY_TZ) !== H.day) return false;
         if (f && fold([e.title, e.place, (e.clubs || {}).name].join(' ')).indexOf(f) < 0) return false;
         return true;
       });
     }
-    // Niyet fiilleri (sayılarıyla) ve seçili niyetin konu kareleri; sayılar konu seçimi hariç diğer filtrelerle
+    // Konu kareleri iki satırda, ters yönlere kayar. Sıra kampüsteki etkinlik sayısına göre (çok olan önde, satırlar sırayla paylaşır);
+    // şerit yalnızca kampüs ya da dil değişince yeniden kurulur. Her satırda aynı dizi 4 kez: animasyon bir dizi genişliği (−%25) kayıp başa sarar.
+    // Kopyalar ekran okuyucuya ve klavyeye kapalı. Sayılar konu seçimi hariç diğer filtrelerle.
     function renderTopics() {
-      var n = {};
+      var tot = {}, n = {};
+      H.evs.forEach(function (e) { if (!H.campus || evUni(e) === H.campus) tot[e.category] = (tot[e.category] || 0) + 1; });
       base(false, true).forEach(function (e) { n[e.category] = (n[e.category] || 0) + 1; });
-      var word = function (k, label, cnt) {
-        var on = H.intent === k;
-        return '<button type="button" class="intent" data-intent="' + k + '" aria-pressed="' + on + '">' + esc(label) +
-          (cnt ? '<sup>' + N(cnt) + '</sup>' : '') + '</button>';
-      };
-      document.getElementById('intents').innerHTML = word('', T('Hepsi'), 0) + INTENTS.map(function (i) {
-        return word(i.k, isEn() ? INTENT_EN[i.k] : i.t, i.cats.reduce(function (s, c) { return s + (n[c] || 0); }, 0));
-      }).join('');
-      var cur = null; INTENTS.forEach(function (i) { if (i.k === H.intent) cur = i; });
-      var tp = document.getElementById('topics');
-      if (!cur) { tp.innerHTML = ''; tp.hidden = true; return; }
-      tp.hidden = false;
-      tp.innerHTML = cur.cats.map(function (c) {
-        var cnt = n[c] || 0, on = H.cat === c;
-        return '<button type="button" class="topic' + (cnt ? '' : ' zero') + '" data-cat="' + esc(c) + '" aria-pressed="' + on + '"' +
-          ' aria-label="' + esc(catName(c) + ', ' + T('{n} etkinlik', { n: N(cnt) })) + '">' +
-          '<span class="sq' + (DARK[c] ? ' dark' : '') + '" style="background:' + grad(c) + '">' + esc(catName(c)) + '</span>' +
-          (cnt ? '<span class="n">' + N(cnt) + '</span>' : '') + '</button>';
-      }).join('');
+      var order = TOPICS.map(function (c, i) { return [c, i]; }).sort(function (a, b) { return (tot[b[0]] || 0) - (tot[a[0]] || 0) || a[1] - b[1]; }).map(function (x) { return x[0]; });
+      var key = order.join() + (isEn() ? '|en' : '|tr');
+      if (key !== H.topicKey) {
+        H.topicKey = key;
+        var set = function (cats, copy) {
+          return '<div class="set"' + (copy ? ' aria-hidden="true"' : '') + '>' + cats.map(function (c) {
+            return '<button type="button" class="topic" data-cat="' + esc(c) + '"' + (copy ? ' tabindex="-1"' : '') + '></button>';
+          }).join('') + '</div>';
+        };
+        tp.innerHTML = [0, 1].map(function (r) {
+          var cats = order.filter(function (_, i) { return i % 2 === r; });
+          return '<div class="trow' + (r ? ' rev' : '') + '"><div class="track">' + set(cats, 0) + set(cats, 1) + set(cats, 1) + set(cats, 1) + '</div></div>';
+        }).join('');
+        requestAnimationFrame(fitRows);
+      }
+      Array.prototype.forEach.call(tp.querySelectorAll('[data-cat]'), function (b) {
+        var c = b.getAttribute('data-cat'), cnt = n[c] || 0;
+        b.setAttribute('aria-pressed', String(H.cat === c));
+        b.classList.toggle('zero', !cnt);
+        if (!b.hasAttribute('tabindex')) b.setAttribute('aria-label', catName(c) + ', ' + T('{n} etkinlik', { n: N(cnt) }));
+        b.innerHTML = '<span class="sq' + (DARK[c] ? ' dark' : '') + '" style="background:' + grad(c) + '">' + esc(catName(c)) + '</span>' +
+          (cnt ? '<span class="n">' + N(cnt) + '</span>' : '');
+      });
     }
     function render() {
       if (!H.evs) return;
