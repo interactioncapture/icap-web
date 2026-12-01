@@ -133,23 +133,23 @@
   function N(n) { return Number(n || 0).toLocaleString(LOC()); }
 
   var GRAD = {
-    Teknoloji: ['#5B21B6', '#7C3AED', '#22D3EE'], 'Müzik': ['#FF3D8B', '#FF8A00'], Spor: ['#C6F432', '#22D3EE'],
-    Kariyer: ['#FF8A00', '#FF3D8B'], Sanat: ['#15111F', '#7C3AED'],
-    'Doğa': ['#065F46', '#16A34A', '#22D3EE'], Bilim: ['#1E3A8A', '#2563EB', '#22D3EE'],
-    'Gönüllülük': ['#BE123C', '#F43F5E', '#FDBA74'], 'Gezi': ['#0369A1', '#0EA5E9', '#FDE047'], 'Oyun': ['#4C1D95', '#C026D3', '#22D3EE'], 'Sahne': ['#7F1D1D', '#DC2626', '#F59E0B'], 'Söyleşi': ['#134E4A', '#0D9488', '#C6F432'], 'Maneviyat': ['#1E1B4B', '#4338CA', '#FBBF24'],
+    Teknoloji: ['#4338CA', '#06B6D4'], 'Müzik': ['#DB2777', '#A855F7'], Spor: ['#A3E635', '#FACC15'], Kariyer: ['#C2410C', '#F59E0B'], Sanat: ['#A21CAF', '#FB7185'], 'Doğa': ['#15803D', '#84CC16'], Bilim: ['#1D4ED8', '#38BDF8'], 'Gönüllülük': ['#E11D48', '#F472B6'], 'Gezi': ['#0891B2', '#2DD4BF'], 'Oyun': ['#7C3AED', '#D946EF'], 'Sahne': ['#DC2626', '#F97316'], 'Söyleşi': ['#0F766E', '#10B981'], 'Maneviyat': ['#3730A3', '#FBBF24'], Sinema: ['#1F2937', '#F59E0B']
   };
-  var CAT_EN = { Teknoloji: 'Tech', 'Müzik': 'Music', Spor: 'Sports', Kariyer: 'Career', Sanat: 'Art', Sahne: 'Stage', 'Söyleşi': 'Talks', 'Gönüllülük': 'Volunteering', 'Doğa': 'Nature', Bilim: 'Science', Gezi: 'Trips', Oyun: 'Games', Maneviyat: 'Spirituality' };
+  var CAT_EN = { Teknoloji: 'Tech', 'Müzik': 'Music', Spor: 'Sports', Kariyer: 'Career', Sanat: 'Art', Sahne: 'Stage', 'Söyleşi': 'Talks', 'Gönüllülük': 'Volunteering', 'Doğa': 'Nature', Bilim: 'Science', Gezi: 'Trips', Oyun: 'Games', Maneviyat: 'Spirituality', Sinema: 'Film' };
   function catName(c) { return isEn() ? (CAT_EN[c] || c) : c; }
   // Konu sırası (eşit sayıda etkinlikte): uygulamadaki src/data/topics.ts ile aynı (tests/topics.test.ts denetler)
   var INTENTS = [
     {k: 'learn', t: 'Öğren', cats: ['Teknoloji', 'Bilim', 'Söyleşi', 'Kariyer']},
-    {k: 'watch', t: 'Dinle, izle', cats: ['Müzik', 'Sahne', 'Sanat']},
+    {k: 'watch', t: 'Dinle, izle', cats: ['Müzik', 'Sinema', 'Sahne', 'Sanat']},
     {k: 'move', t: 'Hareket et', cats: ['Spor', 'Doğa', 'Gezi']},
     {k: 'give', t: 'Katkı ver', cats: ['Gönüllülük']},
     {k: 'play', t: 'Oyna', cats: ['Oyun']},
     {k: 'calm', t: 'Sakinleş', cats: ['Maneviyat']}
   ];
   var TOPICS = INTENTS.reduce(function (a, i) { return a.concat(i.cats); }, []);
+  // Konu fotoğraflarının dosya adları (img/konu/*.jpg; uygulamadaki assets/konu ile aynı) ve sitenin kök adresi (app.js'in yanı)
+  var SLUG = { Teknoloji: 'teknoloji', Bilim: 'bilim', 'Söyleşi': 'soylesi', Kariyer: 'kariyer', 'Müzik': 'muzik', Sahne: 'sahne', Sanat: 'sanat', Spor: 'spor', 'Doğa': 'doga', Gezi: 'gezi', 'Gönüllülük': 'gonulluluk', Oyun: 'oyun', Maneviyat: 'maneviyat', Sinema: 'sinema' };
+  var ASSET = ((document.currentScript && document.currentScript.src) || '').replace(/app\.js(\?.*)?$/, '');
   var DARK = { Spor: true };
   // Online platform adları (030; bağlantının kendisi yalnızca kaydı kesinleşene ayrı tablodan gelir)
   var PLAT = { zoom: 'Zoom', meet: 'Google Meet', teams: 'Microsoft Teams', youtube: 'YouTube', twitch: 'Twitch', discord: 'Discord', webex: 'Webex', other: 'Online' };
@@ -870,21 +870,27 @@
     // Konu kareleri iki satırda, birlikte elle yana kaydırılır (ızgara sütun sütun dolar: çok etkinliği olan önde, satırlar sırayla paylaşır).
     // Sıra kampüsteki etkinlik sayısına göre; kareler yalnızca kampüs ya da dil değişince yeniden kurulur. Sayılar konu seçimi hariç diğer filtrelerle.
     function renderTopics() {
-      var tot = {}, n = {};
+      var tot = {}, n = {}, cov = {};
       H.evs.forEach(function (e) { if (!H.campus || evUni(e) === H.campus) tot[e.category] = (tot[e.category] || 0) + 1; });
+      base(false, true).slice().sort(function (a, b) { return a.starts_at < b.starts_at ? -1 : 1; })
+        .forEach(function (e) { if (e.cover_url && !cov[e.category] && cssUrl(e.cover_url)) cov[e.category] = e.cover_url; });
       base(false, true).forEach(function (e) { n[e.category] = (n[e.category] || 0) + 1; });
       var order = TOPICS.map(function (c, i) { return [c, i]; }).sort(function (a, b) { return (tot[b[0]] || 0) - (tot[a[0]] || 0) || a[1] - b[1]; }).map(function (x) { return x[0]; });
       var key = order.join() + (isEn() ? '|en' : '|tr');
       if (key !== H.topicKey) {
         H.topicKey = key;
-        tp.innerHTML = order.map(function (c) { return '<button type="button" class="topic" data-cat="' + esc(c) + '"></button>'; }).join('');
+        // --glow: vurgu parıltısı kartın kendi koyu renginde (style.css)
+        tp.innerHTML = order.map(function (c) { return '<button type="button" class="topic" data-cat="' + esc(c) + '" style="--glow:' + (GRAD[c] || GRAD.Teknoloji)[0] + 'B3"></button>'; }).join('');
       }
       Array.prototype.forEach.call(tp.querySelectorAll('[data-cat]'), function (b) {
         var c = b.getAttribute('data-cat'), cnt = n[c] || 0;
         b.setAttribute('aria-pressed', String(H.cat === c));
         b.setAttribute('aria-label', catName(c) + ', ' + T('{n} etkinlik', { n: N(cnt) }));
-        b.innerHTML = '<span class="sq' + (DARK[c] ? ' dark' : '') + '" style="background:' + grad(c) + '">' + esc(catName(c)) + '</span>' +
-          (cnt ? '<span class="n">' + N(cnt) + '</span>' : '');
+        // Fotoğraf: o konuda kapağı olan en yakın etkinlik, yoksa konunun kendi fotoğrafı (img/konu, Unsplash)
+        var ph = cov[c] ? cssUrl(cov[c]) : ASSET + 'img/konu/' + SLUG[c] + '.jpg';
+        var h = '<span class="sq' + (DARK[c] ? ' dark' : '') + '" style="background:' + grad(c) + '"><img class="ph" alt="" loading="lazy" src="' + esc(ph) + '">' +
+          '<b>' + esc(catName(c)) + '</b>' + (cnt ? '<small>' + esc(T('{n} etkinlik', { n: N(cnt) })) + '</small>' : '') + '</span>';
+        if (b.getAttribute('data-h') !== h) { b.innerHTML = h; b.setAttribute('data-h', h); } // aynıysa fotoğraf yeniden yüklenmesin
       });
     }
     function render() {

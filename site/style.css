@@ -223,16 +223,20 @@ a.pill:hover{border-color:var(--violet)}
 .chip2[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin:0 0 12px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-/* Konu kareleri: iki satır, birlikte elle yana kaydırılır (ızgara sütun sütun dolar; app.js renderTopics) */
-.topics{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:max-content;gap:8px 8px;overflow-x:auto;padding:8px 2px 6px;margin:0 0 10px;scrollbar-width:none;justify-content:start}
+/* Konu kartları: tek satır, elle yana kaydırılır (app.js renderTopics). Üstte/altta pay: yükselen kart ve parıltısı kesilmesin */
+.topics{display:flex;gap:10px;overflow-x:auto;padding:14px 2px 16px;margin:-6px 0 4px;scrollbar-width:none}
 .topics::-webkit-scrollbar{display:none}
-.topic{position:relative;background:none;border:0;padding:3px;border-radius:19px;cursor:pointer;outline-offset:2px;user-select:none;transition:transform .18s ease,box-shadow .18s ease}
-.topic .sq{display:flex;align-items:flex-end;min-width:100px;height:58px;padding:9px 11px;border-radius:15px;color:#fff;font-size:14px;font-weight:800;text-align:left}
+.topic{flex:none;position:relative;background:none;border:0;padding:0;border-radius:12px;cursor:pointer;outline-offset:3px;user-select:none;transition:transform .2s ease,box-shadow .2s ease}
+/* Spotify "Göz at" kartı gibi: koyu köşede ad (ve sayı), açık köşede eğik fotoğraf. Boyutlar uygulamadakiyle aynı (Topics.tsx: 124×72, foto 62) */
+.topic .sq{position:relative;display:flex;flex-direction:column;align-items:flex-start;width:124px;height:72px;padding:8px 10px;border-radius:12px;overflow:hidden;color:#fff;text-align:left}
+.topic .sq b{position:relative;font-size:14px;font-weight:800;line-height:1.2}
+.topic .sq small{position:relative;font-size:11px;font-weight:700;opacity:.85}
 .topic .sq.dark{color:#15111F}
-.topic .n{position:absolute;top:-2px;right:-2px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#fff;border:1px solid var(--border);font-size:11px;font-weight:800;line-height:20px;color:var(--ink)}
-.topic:hover,.topic:focus-visible{transform:translateY(-3px) scale(1.04);box-shadow:0 0 0 2.5px var(--ink)}
-.topic[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--ink)}
-@media (prefers-reduced-motion:reduce){.topic{transition:none}.topic:hover{transform:none}}
+.topic .ph{position:absolute;right:-12px;bottom:-10px;width:62px;height:62px;object-fit:cover;border-radius:8px;transform:rotate(22deg);box-shadow:0 4px 12px rgba(0,0,0,.25);transition:transform .25s ease}
+/* Vurgu çerçevesiz: kart yükselip büyür, kendi renginde (--glow, app.js) parlar, fotoğraf dikleşip büyür */
+.topic:hover,.topic:focus-visible,.topic[aria-pressed=true]{transform:translateY(-4px) scale(1.06);box-shadow:0 10px 22px -6px var(--glow,rgba(0,0,0,.35))}
+.topic:hover .ph,.topic:focus-visible .ph,.topic[aria-pressed=true] .ph{transform:rotate(8deg) scale(1.12)}
+@media (prefers-reduced-motion:reduce){.topic,.topic .ph{transition:none}}
 .empty{grid-column:1/-1;background:#fff;border:1.5px dashed var(--border);border-radius:var(--r-lg);padding:28px;text-align:center;color:var(--muted);font-weight:600}
 .info-box{background:var(--tint-l);color:var(--lime-d);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:600;margin-bottom:12px}
 .toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:60}
