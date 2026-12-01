@@ -850,25 +850,12 @@
     fillCampusSelect(sel, [], H.campus);
     sel.onchange = function () { H.campus = sel.value; H.day = ''; saveCampus(H.campus); syncUrl(); render(); };
     var t; qi.oninput = function () { clearTimeout(t); t = setTimeout(function () { H.q = qi.value; render(); }, 120); };
-    // Konu kareleri yerinde güncellenir (kayma baştan başlamasın); tıklama kapsayıcıda yakalanır
+    // Konu kareleri yerinde güncellenir (kaydırma yeri korunsun); tıklama kapsayıcıda yakalanır
     var tp = document.getElementById('topics');
     tp.onclick = function (e) {
       var b = e.target.closest('[data-cat]'); if (!b) return;
       var c = b.getAttribute('data-cat'); H.cat = H.cat === c ? '' : c; render();
     };
-    // Dokunmatikte parmak şeritteyken durur, bırakınca kısa süre sonra devam eder (fare: :hover)
-    // Satır ekrana sığıyorsa kaymaz, kopyalar gizlenir (geniş ekran); sığmıyorsa süre dizi genişliğinden: her satır ≈26 px/sn
-    function fitRows() {
-      Array.prototype.forEach.call(tp.querySelectorAll('.trow'), function (row) {
-        var tr = row.firstChild, w = tr.firstChild.offsetWidth;
-        row.classList.toggle('fit', w > 0 && w <= row.clientWidth);
-        if (w) tr.style.animationDuration = Math.round(w / 26) + 's';
-      });
-    }
-    var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(fitRows, 150); });
-    var hold;
-    tp.addEventListener('touchstart', function () { clearTimeout(hold); tp.classList.add('hold'); }, { passive: true });
-    tp.addEventListener('touchend', function () { clearTimeout(hold); hold = setTimeout(function () { tp.classList.remove('hold'); }, 1800); }, { passive: true });
     function syncUrl() { try { var u = new URL(location.href); if (H.campus) u.searchParams.set('u', H.campus); else u.searchParams.delete('u'); history.replaceState(null, '', u.href); } catch (e) { /* yok say */ } }
     function base(skipDay, skipTopic) {
       var f = fold(H.q.trim());
@@ -880,9 +867,8 @@
         return true;
       });
     }
-    // Konu kareleri iki satırda, ters yönlere kayar. Sıra kampüsteki etkinlik sayısına göre (çok olan önde, satırlar sırayla paylaşır);
-    // şerit yalnızca kampüs ya da dil değişince yeniden kurulur. Her satırda aynı dizi 4 kez: animasyon bir dizi genişliği (−%25) kayıp başa sarar.
-    // Kopyalar ekran okuyucuya ve klavyeye kapalı. Sayılar konu seçimi hariç diğer filtrelerle.
+    // Konu kareleri iki satırda, birlikte elle yana kaydırılır (ızgara sütun sütun dolar: çok etkinliği olan önde, satırlar sırayla paylaşır).
+    // Sıra kampüsteki etkinlik sayısına göre; kareler yalnızca kampüs ya da dil değişince yeniden kurulur. Sayılar konu seçimi hariç diğer filtrelerle.
     function renderTopics() {
       var tot = {}, n = {};
       H.evs.forEach(function (e) { if (!H.campus || evUni(e) === H.campus) tot[e.category] = (tot[e.category] || 0) + 1; });
@@ -891,22 +877,12 @@
       var key = order.join() + (isEn() ? '|en' : '|tr');
       if (key !== H.topicKey) {
         H.topicKey = key;
-        var set = function (cats, copy) {
-          return '<div class="set"' + (copy ? ' aria-hidden="true"' : '') + '>' + cats.map(function (c) {
-            return '<button type="button" class="topic" data-cat="' + esc(c) + '"' + (copy ? ' tabindex="-1"' : '') + '></button>';
-          }).join('') + '</div>';
-        };
-        tp.innerHTML = [0, 1].map(function (r) {
-          var cats = order.filter(function (_, i) { return i % 2 === r; });
-          return '<div class="trow' + (r ? ' rev' : '') + '"><div class="track">' + set(cats, 0) + set(cats, 1) + set(cats, 1) + set(cats, 1) + '</div></div>';
-        }).join('');
-        requestAnimationFrame(fitRows);
+        tp.innerHTML = order.map(function (c) { return '<button type="button" class="topic" data-cat="' + esc(c) + '"></button>'; }).join('');
       }
       Array.prototype.forEach.call(tp.querySelectorAll('[data-cat]'), function (b) {
         var c = b.getAttribute('data-cat'), cnt = n[c] || 0;
         b.setAttribute('aria-pressed', String(H.cat === c));
-        b.classList.toggle('zero', !cnt);
-        if (!b.hasAttribute('tabindex')) b.setAttribute('aria-label', catName(c) + ', ' + T('{n} etkinlik', { n: N(cnt) }));
+        b.setAttribute('aria-label', catName(c) + ', ' + T('{n} etkinlik', { n: N(cnt) }));
         b.innerHTML = '<span class="sq' + (DARK[c] ? ' dark' : '') + '" style="background:' + grad(c) + '">' + esc(catName(c)) + '</span>' +
           (cnt ? '<span class="n">' + N(cnt) + '</span>' : '');
       });
